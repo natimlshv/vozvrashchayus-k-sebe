@@ -84,6 +84,14 @@ select{border:1px solid var(--line);border-radius:12px;padding:9px;background:#f
     <div class="metric"><span>Дней с пилатесом</span><b id="weekPilates">0</b></div>
   </div>
   <div class="card small">Отметки сохраняются в памяти этого браузера на устройстве. При очистке данных браузера история может исчезнуть.</div>
+  <div class="card">
+    <b>Резервная копия в iCloud</b>
+    <p class="small">Сохрани файл в iCloud Drive, чтобы при необходимости вернуть все отметки, дневник и историю 180 дней.</p>
+    <button class="btn" id="exportBackup">Сохранить резервную копию</button>
+    <button class="btn" id="importBackup" style="background:#a7ad98">Восстановить из копии</button>
+    <input id="backupFile" type="file" accept=".json,application/json" style="display:none">
+    <div class="small" id="backupStatus" style="margin-top:9px">Файл будет содержать личные записи. Храни его в своём iCloud Drive.</div>
+  </div>
 </section>
 
 <section id="calendar" class="page">
@@ -211,6 +219,35 @@ document.getElementById("saveJournal").onclick=()=>{update(r=>{r.journal={mood,g
 document.getElementById("steps").addEventListener("change",e=>saveJourneyField("steps",e.target.value));
 document.getElementById("copyReport").onclick=async()=>{let t=buildReport();try{await navigator.clipboard.writeText(t);document.getElementById("journeyStatus").textContent="Отчёт скопирован. Можно вставить его в личный Telegram-чат.";}catch(e){document.getElementById("journeyStatus").textContent="Не удалось скопировать автоматически. Выдели текст отчёта и скопируй вручную.";}};
 document.getElementById("finishDay").onclick=()=>{update(r=>{r.journey=r.journey||{};r.journey.finished=true;});document.getElementById("journeyStatus").textContent="День завершён. Завтра будет следующий номер.";};
+
+// Резервное копирование всех записей из локального хранилища.
+const backupStatus=document.getElementById("backupStatus");
+document.getElementById("exportBackup").onclick=async()=>{
+  try{
+    const payload={app:"Возвращаюсь к себе",formatVersion:1,exportedAt:new Date().toISOString(),storageKey:"selfcare-v1",data:store()};
+    const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
+    const file=new File([blob],`vozvrashchayus-k-sebe-backup-${new Date().toISOString().slice(0,10)}.json`,{type:"application/json"});
+    if(navigator.share && (!navigator.canShare || navigator.canShare({files:[file]}))){
+      await navigator.share({title:"Резервная копия трекера",text:"Сохрани этот файл в iCloud Drive через меню «Сохранить в Файлы». ",files:[file]});
+      backupStatus.textContent="Открой меню общего доступа и выбери «Сохранить в Файлы» → iCloud Drive.";
+    }else{
+      const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+      backupStatus.textContent="Файл подготовлен. Сохрани его в приложении «Файлы» → iCloud Drive.";
+    }
+  }catch(e){if(e.name!=="AbortError")backupStatus.textContent="Не удалось подготовить копию. Попробуй открыть трекер в Safari.";}
+};
+document.getElementById("importBackup").onclick=()=>document.getElementById("backupFile").click();
+document.getElementById("backupFile").addEventListener("change",async e=>{
+  const file=e.target.files?.[0];if(!file)return;
+  try{
+    const payload=JSON.parse(await file.text());
+    if(payload.app!=="Возвращаюсь к себе" || payload.formatVersion!==1 || !payload.data || typeof payload.data!=="object" || Array.isArray(payload.data))throw new Error("invalid backup");
+    if(!confirm("Восстановить записи из этой копии? Даты из файла заменят записи за те же даты, остальные текущие записи останутся."))return;
+    const current=store();save({...current,...payload.data});render();
+    backupStatus.textContent="Готово! Записи из резервной копии восстановлены.";
+  }catch(err){backupStatus.textContent="Не удалось прочитать файл. Выбери резервную копию трекера в формате JSON.";}
+  finally{e.target.value="";}
+});
 render();
 </script>
 </body>
