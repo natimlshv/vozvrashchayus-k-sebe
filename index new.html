@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7edf0">
+<title>Возвращаюсь к себе</title>
+<style>
+:root{--bg:#fbf7f4;--card:#fffdfb;--pink:#c78fa1;--pink2:#f1dfe5;--rose:#9c6277;--ink:#51464a;--muted:#96888d;--line:#eee3e5;--sage:#9baa91;--shadow:0 8px 28px rgba(115,78,91,.08)}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.app{max-width:520px;margin:auto;min-height:100vh;padding:env(safe-area-inset-top) 16px calc(86px + env(safe-area-inset-bottom))}
+header{padding:22px 4px 15px} .eyebrow{font-size:11px;letter-spacing:.15em;color:var(--rose);font-weight:700}
+h1{font-family:Georgia,serif;font-size:31px;font-weight:500;line-height:1.1;margin:7px 0;color:#966779}
+.sub{color:var(--muted);font-size:13px}
+.datebar{display:flex;justify-content:space-between;align-items:center;margin:12px 0 16px}
+.datebar button,.iconbtn{border:0;background:var(--pink2);color:var(--rose);border-radius:12px;padding:8px 12px;font-size:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin:12px 0;box-shadow:var(--shadow)}
+.progress-head{display:flex;justify-content:space-between;align-items:center}
+.percent{font:26px Georgia,serif;color:var(--rose)}
+.track{height:8px;background:#f2e9eb;border-radius:20px;overflow:hidden;margin:11px 0 6px}
+.fill{height:100%;width:0;background:linear-gradient(90deg,#d9aaba,#b77d92);border-radius:20px;transition:width .2s}
+.small{font-size:12px;color:var(--muted)}
+.section-title{font-size:11px;letter-spacing:.13em;color:var(--rose);font-weight:700;margin:19px 0 8px}
+.task{display:flex;gap:12px;align-items:center;padding:12px 2px;border-bottom:1px solid #f3ebed}
+.task:last-child{border-bottom:0}
+.check{width:23px;height:23px;flex:0 0 23px;border:1.5px solid #d8b7c2;border-radius:8px;display:grid;place-items:center;color:white;background:white}
+.task.done .check{background:var(--pink);border-color:var(--pink)}
+.task.done .check:after{content:"✓";font-weight:700}
+.task.done .taskname{color:#aa9da1;text-decoration:line-through}
+.taskname{flex:1}
+.tag{font-size:10px;color:var(--rose);background:#f8edf1;padding:4px 7px;border-radius:20px}
+.tabs{position:fixed;bottom:0;left:0;right:0;background:rgba(255,253,251,.96);backdrop-filter:blur(12px);border-top:1px solid var(--line);display:flex;justify-content:center;padding:9px 8px calc(9px + env(safe-area-inset-bottom));z-index:5}
+.tabs button{flex:1;max-width:125px;border:0;background:none;color:#a5969b;font-size:11px;padding:5px 2px}
+.tabs button b{display:block;font-size:20px;font-weight:400;margin-bottom:2px}
+.tabs button.active{color:var(--rose)}
+.page{display:none}.page.active{display:block}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.day{background:#faf3f5;border-radius:12px;text-align:center;padding:9px 2px;font-size:11px;color:var(--muted)}
+.day strong{display:block;font-size:14px;color:var(--ink);margin-top:3px}
+.day.today{outline:1px solid var(--pink)}
+.day.has{background:#ecd5de;color:var(--rose)}
+.metric{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
+.metric:last-child{border:0}
+textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:13px;background:#fffaf9;padding:12px;color:var(--ink);font:inherit;resize:vertical}
+select{border:1px solid var(--line);border-radius:12px;padding:9px;background:#fffaf9;color:var(--ink)}
+.btn{border:0;background:var(--pink);color:white;border-radius:14px;padding:12px 16px;font-weight:600;width:100%;margin-top:10px}
+.pillrow{display:flex;gap:7px;flex-wrap:wrap}
+.mood{border:1px solid var(--line);background:#fffaf9;border-radius:12px;padding:9px 12px;color:var(--ink)}
+.mood.selected{background:var(--pink2);border-color:var(--pink);color:var(--rose)}
+.quote{font:italic 17px Georgia,serif;color:#966779;text-align:center;padding:13px 8px}
+.field{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #f3ebed}.field input[type=checkbox]{width:20px;height:20px;accent-color:var(--pink)}.field input[type=number]{width:115px;border:1px solid var(--line);border-radius:11px;padding:9px;background:#fffaf9;color:var(--ink);font:inherit}.report{white-space:pre-wrap;background:#fbf5f6;border-radius:13px;padding:12px;font-size:13px;line-height:1.55;margin-top:12px}
+.footer{text-align:center;color:#b0a2a6;font-size:11px;padding:18px 0}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <div class="eyebrow">МОЁ ПРОСТРАНСТВО ЗАБОТЫ</div>
+  <h1>Возвращаюсь<br>к себе 🌷</h1>
+  <div class="sub">Не идеально. С любовью и в своём темпе.</div>
+</header>
+
+<section id="home" class="page active">
+  <div class="datebar"><button id="prev">‹</button><strong id="dateLabel"></strong><button id="next">›</button></div>
+  <div class="card">
+    <div class="progress-head"><div><b>Мой сегодняшний день</b><div class="small" id="progressText">Каждая маленькая галочка имеет значение</div></div><div class="percent" id="percent">0%</div></div>
+    <div class="track"><div class="fill" id="fill"></div></div>
+    <div class="small" id="count">0 из 11 привычек</div>
+  </div>
+  <div class="card" id="checklist"></div>
+  <div class="quote">«Сегодня я выбираю быть на своей стороне»</div>
+</section>
+
+<section id="progress" class="page">
+  <div class="card">
+    <h2 style="font:24px Georgia;color:#966779;margin:0 0 4px">Мой прогресс</h2>
+    <div class="sub">Неделя с понедельника по воскресенье</div>
+    <div class="grid" id="weekGrid" style="margin-top:16px"></div>
+  </div>
+  <div class="card">
+    <b>Итоги недели</b>
+    <div class="metric"><span>Выполнено привычек</span><b id="weekDone">0</b></div>
+    <div class="metric"><span>Средний прогресс за день</span><b id="weekAvg">0%</b></div>
+    <div class="metric"><span>Дней с пилатесом</span><b id="weekPilates">0</b></div>
+  </div>
+  <div class="card small">Отметки сохраняются в памяти этого браузера на устройстве. При очистке данных браузера история может исчезнуть.</div>
+</section>
+
+<section id="calendar" class="page">
+  <div class="card">
+    <h2 style="font:24px Georgia;color:#966779;margin:0">Календарь заботы</h2>
+    <div class="datebar"><button id="monthPrev">‹</button><strong id="monthLabel"></strong><button id="monthNext">›</button></div>
+    <div class="grid" id="monthGrid"></div>
+    <div class="small" style="margin-top:12px">Розовым отмечены дни, в которые ты делала отметки. Нажми на дату, чтобы открыть её чек-лист.</div>
+  </div>
+</section>
+
+<section id="journey" class="page">
+  <div class="card">
+    <div class="progress-head"><div><h2 style="font:24px Georgia;color:#966779;margin:0 0 4px">Мой путь 180 дней</h2><div class="sub">Продолжаем начатый цикл</div></div><div class="percent" id="journeyDay">80/180</div></div>
+    <div class="track"><div class="fill" id="journeyFill" style="width:44.4%"></div></div>
+    <div class="small" id="journeyDate"></div>
+  </div>
+  <div class="card">
+    <b>Питание</b>
+    <label class="field"><input type="checkbox" id="mealBreakfast"> Завтрак</label>
+    <label class="field"><input type="checkbox" id="mealLunch"> Обед</label>
+    <label class="field"><input type="checkbox" id="mealDinner"> Ужин</label>
+    <label class="field"><input type="checkbox" id="mealGummy"> Мармеладка (2 шт.)</label>
+  </div>
+  <div class="card">
+    <b>Физическая активность</b>
+    <label class="field"><input type="checkbox" id="morningExercise"> Утренняя зарядка</label>
+    <div class="field" style="justify-content:space-between"><label for="steps">Шаги за день</label><input id="steps" type="number" min="0" step="1" inputmode="numeric" placeholder="Например, 6850"></div>
+  </div>
+  <div class="card">
+    <b>Итоговая заметка</b>
+    <div class="small" style="margin-top:5px">Отчёт формируется автоматически по твоим отметкам.</div>
+    <div class="report" id="dailyReport"></div>
+    <button class="btn" id="copyReport">Скопировать отчёт</button>
+    <button class="btn" id="finishDay" style="background:#a7ad98">Завершить день</button>
+    <div class="small" id="journeyStatus" style="margin-top:8px"></div>
+  </div>
+</section>
+
+<section id="journal" class="page">
+  <div class="card">
+    <h2 style="font:24px Georgia;color:#966779;margin:0 0 4px">Как я сегодня?</h2>
+    <div class="sub" id="journalDate"></div>
+    <p style="margin-bottom:8px">Моё настроение</p>
+    <div class="pillrow" id="moods">
+      <button class="mood" data-mood="😊 Хорошее">😊</button><button class="mood" data-mood="🙂 Спокойное">🙂</button><button class="mood" data-mood="😐 Нейтральное">😐</button><button class="mood" data-mood="😔 Грустное">😔</button><button class="mood" data-mood="😣 Тяжёлое">😣</button>
+    </div>
+    <p>Что сегодня было хорошего?</p><textarea id="good" placeholder="Даже если это маленькая вещь..."></textarea>
+    <p>Что мне сегодня было нужно?</p><textarea id="need" placeholder="Отдых, поддержка, тишина, движение..."></textarea>
+    <button class="btn" id="saveJournal">Сохранить записи</button>
+    <div class="small" id="savedMsg" style="margin-top:8px"></div>
+  </div>
+  <div class="quote">Тебе не нужно заслуживать отдых, заботу или хорошее отношение к себе.</div>
+</section>
+<div class="footer">Маленькие шаги тоже ведут вперёд ♡</div>
+</div>
+<nav class="tabs">
+<button class="active" data-page="home"><b>☑</b>Сегодня</button>
+<button data-page="progress"><b>♡</b>Прогресс</button>
+<button data-page="calendar"><b>▦</b>Календарь</button>
+<button data-page="journal"><b>✎</b>Дневник</button>
+<button data-page="journey"><b>180</b>Мой путь</button>
+</nav>
+<script>
+const groups=[
+ {name:"УТРО",items:[["Подъём и стакан воды","05:30"],["Зарядка 10 минут","Утренний ритуал"],["Полноценный завтрак","06:45–07:00"]]},
+ {name:"ПИТАНИЕ И ВОДА",items:[["Псиллиум и вода","11:30"],["Обед","12:00–13:00"],["Псиллиум и вода","16:30"],["Ужин","17:00–17:30"]]},
+ {name:"ДВИЖЕНИЕ",items:[["Пилатес или прогулка","30 минут"]]},
+ {name:"ВЕЧЕР ДЛЯ СЕБЯ",items:[["Уход за кожей Medicube","Вечер"],["Аутогенная медитация","Перед сном"],["Сон","22:00"]]}
+];
+const total=groups.reduce((n,g)=>n+g.items.length,0);
+let selected=new Date(); selected.setHours(12,0,0,0);
+let monthDate=new Date(selected.getFullYear(),selected.getMonth(),1);
+let mood="";
+const key=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const store=()=>JSON.parse(localStorage.getItem("selfcare-v1")||"{}");
+const save=data=>localStorage.setItem("selfcare-v1",JSON.stringify(data));
+const fmt=d=>new Intl.DateTimeFormat("ru-RU",{day:"numeric",month:"long",weekday:"long"}).format(d);
+function record(){let s=store(),k=key(selected);return s[k]||{checks:[],journal:{}}}
+function update(fn){let s=store(),k=key(selected),r=s[k]||{checks:[],journal:{}};fn(r);s[k]=r;save(s);render()}
+const journeyStart=new Date(2026,8,28,12,0,0,0); // День 1: 28 сентября 2026
+function journeyNumber(d){let x=new Date(d);x.setHours(12,0,0,0);return Math.max(1,Math.min(180,Math.floor((x-journeyStart)/86400000)+1));}
+function journeyRecord(){let r=record();r.journey=r.journey||{};return r.journey;}
+function saveJourneyField(field,value){update(r=>{r.journey=r.journey||{};r.journey[field]=value;});}
+function buildReport(){let j=journeyRecord(),food=[];if(j.breakfast)food.push("завтрак");if(j.lunch)food.push("обед");if(j.dinner)food.push("ужин");if(j.gummy)food.push("мармеладка (2 шт.)");let activity=[];if(j.exercise)activity.push("утренняя зарядка");if(j.steps!==undefined && j.steps!=="")activity.push(Number(j.steps).toLocaleString("ru-RU")+" шагов");return `День ${journeyNumber(selected)}/180\n${food.length?"✅":"▫️"} Питание: ${food.length?food.join(", "):"пока не отмечено"}.\n${activity.length?"✅":"▫️"} Физ.активность: ${activity.length?activity.join(", "):"пока не отмечено"}.`;}
+function renderJourney(){let j=journeyRecord(),day=journeyNumber(selected);document.getElementById("journeyDay").textContent=day+"/180";document.getElementById("journeyFill").style.width=(day/180*100)+"%";document.getElementById("journeyDate").textContent=fmt(selected);for(let [id,k] of [["mealBreakfast","breakfast"],["mealLunch","lunch"],["mealDinner","dinner"],["mealGummy","gummy"],["morningExercise","exercise"]])document.getElementById(id).checked=!!j[k];document.getElementById("steps").value=j.steps??"";document.getElementById("dailyReport").textContent=buildReport();document.getElementById("journeyStatus").textContent=j.finished?"День завершён. Завтра продолжим следующий день цикла.":"День открыт. Можно вносить отметки в течение дня.";}
+function render(){
+ document.getElementById("dateLabel").textContent=fmt(selected);
+ document.getElementById("journalDate").textContent=fmt(selected);
+ let r=record(),checks=r.checks||[],n=checks.length,p=Math.round(n/total*100);
+ document.getElementById("percent").textContent=p+"%";document.getElementById("fill").style.width=p+"%";
+ document.getElementById("count").textContent=n+" из "+total+" привычек";
+ document.getElementById("progressText").textContent=p===100?"Ты уделила себе внимание. Это здорово!":"Каждая маленькая галочка имеет значение";
+ let html="";let i=0;
+ groups.forEach(g=>{html+=`<div class="section-title">${g.name}</div>`;g.items.forEach(([name,time])=>{let id=i++,done=checks.includes(id);html+=`<div class="task ${done?"done":""}" data-id="${id}"><div class="check"></div><div class="taskname">${name}</div><span class="tag">${time}</span></div>`})});
+ document.getElementById("checklist").innerHTML=html;
+ document.querySelectorAll(".task").forEach(el=>el.onclick=()=>{let id=+el.dataset.id;update(r=>{r.checks=r.checks||[];r.checks=r.checks.includes(id)?r.checks.filter(x=>x!==id):[...r.checks,id]})});
+ document.getElementById("good").value=r.journal?.good||"";document.getElementById("need").value=r.journal?.need||"";mood=r.journal?.mood||"";
+ document.querySelectorAll(".mood").forEach(b=>b.classList.toggle("selected",b.dataset.mood===mood));
+ renderWeek();renderMonth();renderJourney();
+}
+function startWeek(d){let x=new Date(d);x.setHours(12,0,0,0);let day=(x.getDay()+6)%7;x.setDate(x.getDate()-day);return x}
+function renderWeek(){
+ let s=store(),start=startWeek(selected),labels=["Пн","Вт","Ср","Чт","Пт","Сб","Вс"],done=0,pilates=0,avg=0,days=0,html="";
+ for(let i=0;i<7;i++){let d=new Date(start);d.setDate(start.getDate()+i);let r=s[key(d)],n=r?.checks?.length||0;done+=n;if(n)days++;if(r?.checks?.includes(7))pilates++;avg+=n/total;html+=`<div class="day ${n?"has":""} ${key(d)===key(new Date())?"today":""}">${labels[i]}<strong>${d.getDate()}</strong><span>${n?Math.round(n/total*100)+"%":"·"}</span></div>`}
+ document.getElementById("weekGrid").innerHTML=html;document.getElementById("weekDone").textContent=done;document.getElementById("weekAvg").textContent=Math.round(avg/7*100)+"%";document.getElementById("weekPilates").textContent=pilates;
+}
+function renderMonth(){
+ let y=monthDate.getFullYear(),m=monthDate.getMonth();document.getElementById("monthLabel").textContent=new Intl.DateTimeFormat("ru-RU",{month:"long",year:"numeric"}).format(monthDate);
+ let s=store(),first=(new Date(y,m,1).getDay()+6)%7,days=new Date(y,m+1,0).getDate(),html=["Пн","Вт","Ср","Чт","Пт","Сб","Вс"].map(x=>`<div class="small" style="text-align:center">${x}</div>`).join("");
+ for(let i=0;i<first;i++)html+="<div></div>";
+ for(let d=1;d<=days;d++){let dt=new Date(y,m,d),r=s[key(dt)],has=r?.checks?.length;html+=`<div class="day ${has?"has":""} ${key(dt)===key(selected)?"today":""}" data-day="${d}"><strong>${d}</strong></div>`}
+ document.getElementById("monthGrid").innerHTML=html;
+ document.querySelectorAll("[data-day]").forEach(el=>el.onclick=()=>{selected=new Date(y,m,+el.dataset.day,12);showPage("home");render()});
+}
+function showPage(id){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));document.querySelectorAll(".tabs button").forEach(b=>b.classList.toggle("active",b.dataset.page===id));}
+document.querySelectorAll(".tabs button").forEach(b=>b.onclick=()=>showPage(b.dataset.page));
+document.getElementById("prev").onclick=()=>{selected.setDate(selected.getDate()-1);render()};
+document.getElementById("next").onclick=()=>{selected.setDate(selected.getDate()+1);render()};
+document.getElementById("monthPrev").onclick=()=>{monthDate.setMonth(monthDate.getMonth()-1);renderMonth()};
+document.getElementById("monthNext").onclick=()=>{monthDate.setMonth(monthDate.getMonth()+1);renderMonth()};
+document.querySelectorAll(".mood").forEach(b=>b.onclick=()=>{mood=b.dataset.mood;document.querySelectorAll(".mood").forEach(x=>x.classList.toggle("selected",x===b))});
+document.getElementById("saveJournal").onclick=()=>{update(r=>{r.journal={mood,good:document.getElementById("good").value,need:document.getElementById("need").value}});document.getElementById("savedMsg").textContent="Записано. Спасибо, что уделила себе время ♡"};
+[["mealBreakfast","breakfast"],["mealLunch","lunch"],["mealDinner","dinner"],["mealGummy","gummy"],["morningExercise","exercise"]].forEach(([id,k])=>document.getElementById(id).addEventListener("change",e=>saveJourneyField(k,e.target.checked)));
+document.getElementById("steps").addEventListener("change",e=>saveJourneyField("steps",e.target.value));
+document.getElementById("copyReport").onclick=async()=>{let t=buildReport();try{await navigator.clipboard.writeText(t);document.getElementById("journeyStatus").textContent="Отчёт скопирован. Можно вставить его в личный Telegram-чат.";}catch(e){document.getElementById("journeyStatus").textContent="Не удалось скопировать автоматически. Выдели текст отчёта и скопируй вручную.";}};
+document.getElementById("finishDay").onclick=()=>{update(r=>{r.journey=r.journey||{};r.journey.finished=true;});document.getElementById("journeyStatus").textContent="День завершён. Завтра будет следующий номер.";};
+render();
+</script>
+</body>
+</html>
