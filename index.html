@@ -48,6 +48,7 @@ select{border:1px solid var(--line);border-radius:12px;padding:9px;background:#f
 .mood{border:1px solid var(--line);background:#fffaf9;border-radius:12px;padding:9px 12px;color:var(--ink)}
 .mood.selected{background:var(--pink2);border-color:var(--pink);color:var(--rose)}
 .quote{font:italic 17px Georgia,serif;color:#966779;text-align:center;padding:13px 8px}
+.field{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #f3ebed}.field input[type=checkbox]{width:20px;height:20px;accent-color:var(--pink)}.field input[type=number]{width:115px;border:1px solid var(--line);border-radius:11px;padding:9px;background:#fffaf9;color:var(--ink);font:inherit}.report{white-space:pre-wrap;background:#fbf5f6;border-radius:13px;padding:12px;font-size:13px;line-height:1.55;margin-top:12px}
 .footer{text-align:center;color:#b0a2a6;font-size:11px;padding:18px 0}
 </style>
 </head>
@@ -94,6 +95,34 @@ select{border:1px solid var(--line);border-radius:12px;padding:9px;background:#f
   </div>
 </section>
 
+<section id="journey" class="page">
+  <div class="card">
+    <div class="progress-head"><div><h2 style="font:24px Georgia;color:#966779;margin:0 0 4px">Мой путь 180 дней</h2><div class="sub">Продолжаем начатый цикл</div></div><div class="percent" id="journeyDay">80/180</div></div>
+    <div class="track"><div class="fill" id="journeyFill" style="width:44.4%"></div></div>
+    <div class="small" id="journeyDate"></div>
+  </div>
+  <div class="card">
+    <b>Питание</b>
+    <label class="field"><input type="checkbox" id="mealBreakfast"> Завтрак</label>
+    <label class="field"><input type="checkbox" id="mealLunch"> Обед</label>
+    <label class="field"><input type="checkbox" id="mealDinner"> Ужин</label>
+    <label class="field"><input type="checkbox" id="mealGummy"> Мармеладка (2 шт.)</label>
+  </div>
+  <div class="card">
+    <b>Физическая активность</b>
+    <label class="field"><input type="checkbox" id="morningExercise"> Утренняя зарядка</label>
+    <div class="field" style="justify-content:space-between"><label for="steps">Шаги за день</label><input id="steps" type="number" min="0" step="1" inputmode="numeric" placeholder="Например, 6850"></div>
+  </div>
+  <div class="card">
+    <b>Итоговая заметка</b>
+    <div class="small" style="margin-top:5px">Отчёт формируется автоматически по твоим отметкам.</div>
+    <div class="report" id="dailyReport"></div>
+    <button class="btn" id="copyReport">Скопировать отчёт</button>
+    <button class="btn" id="finishDay" style="background:#a7ad98">Завершить день</button>
+    <div class="small" id="journeyStatus" style="margin-top:8px"></div>
+  </div>
+</section>
+
 <section id="journal" class="page">
   <div class="card">
     <h2 style="font:24px Georgia;color:#966779;margin:0 0 4px">Как я сегодня?</h2>
@@ -116,6 +145,7 @@ select{border:1px solid var(--line);border-radius:12px;padding:9px;background:#f
 <button data-page="progress"><b>♡</b>Прогресс</button>
 <button data-page="calendar"><b>▦</b>Календарь</button>
 <button data-page="journal"><b>✎</b>Дневник</button>
+<button data-page="journey"><b>180</b>Мой путь</button>
 </nav>
 <script>
 const groups=[
@@ -134,6 +164,12 @@ const save=data=>localStorage.setItem("selfcare-v1",JSON.stringify(data));
 const fmt=d=>new Intl.DateTimeFormat("ru-RU",{day:"numeric",month:"long",weekday:"long"}).format(d);
 function record(){let s=store(),k=key(selected);return s[k]||{checks:[],journal:{}}}
 function update(fn){let s=store(),k=key(selected),r=s[k]||{checks:[],journal:{}};fn(r);s[k]=r;save(s);render()}
+const journeyStart=new Date(2026,8,28,12,0,0,0); // День 1: 28 сентября 2026
+function journeyNumber(d){let x=new Date(d);x.setHours(12,0,0,0);return Math.max(1,Math.min(180,Math.floor((x-journeyStart)/86400000)+1));}
+function journeyRecord(){let r=record();r.journey=r.journey||{};return r.journey;}
+function saveJourneyField(field,value){update(r=>{r.journey=r.journey||{};r.journey[field]=value;});}
+function buildReport(){let j=journeyRecord(),food=[];if(j.breakfast)food.push("завтрак");if(j.lunch)food.push("обед");if(j.dinner)food.push("ужин");if(j.gummy)food.push("мармеладка (2 шт.)");let activity=[];if(j.exercise)activity.push("утренняя зарядка");if(j.steps!==undefined && j.steps!=="")activity.push(Number(j.steps).toLocaleString("ru-RU")+" шагов");return `День ${journeyNumber(selected)}/180\n${food.length?"✅":"▫️"} Питание: ${food.length?food.join(", "):"пока не отмечено"}.\n${activity.length?"✅":"▫️"} Физ.активность: ${activity.length?activity.join(", "):"пока не отмечено"}.`;}
+function renderJourney(){let j=journeyRecord(),day=journeyNumber(selected);document.getElementById("journeyDay").textContent=day+"/180";document.getElementById("journeyFill").style.width=(day/180*100)+"%";document.getElementById("journeyDate").textContent=fmt(selected);for(let [id,k] of [["mealBreakfast","breakfast"],["mealLunch","lunch"],["mealDinner","dinner"],["mealGummy","gummy"],["morningExercise","exercise"]])document.getElementById(id).checked=!!j[k];document.getElementById("steps").value=j.steps??"";document.getElementById("dailyReport").textContent=buildReport();document.getElementById("journeyStatus").textContent=j.finished?"День завершён. Завтра продолжим следующий день цикла.":"День открыт. Можно вносить отметки в течение дня.";}
 function render(){
  document.getElementById("dateLabel").textContent=fmt(selected);
  document.getElementById("journalDate").textContent=fmt(selected);
@@ -147,7 +183,7 @@ function render(){
  document.querySelectorAll(".task").forEach(el=>el.onclick=()=>{let id=+el.dataset.id;update(r=>{r.checks=r.checks||[];r.checks=r.checks.includes(id)?r.checks.filter(x=>x!==id):[...r.checks,id]})});
  document.getElementById("good").value=r.journal?.good||"";document.getElementById("need").value=r.journal?.need||"";mood=r.journal?.mood||"";
  document.querySelectorAll(".mood").forEach(b=>b.classList.toggle("selected",b.dataset.mood===mood));
- renderWeek();renderMonth();
+ renderWeek();renderMonth();renderJourney();
 }
 function startWeek(d){let x=new Date(d);x.setHours(12,0,0,0);let day=(x.getDay()+6)%7;x.setDate(x.getDate()-day);return x}
 function renderWeek(){
@@ -171,6 +207,10 @@ document.getElementById("monthPrev").onclick=()=>{monthDate.setMonth(monthDate.g
 document.getElementById("monthNext").onclick=()=>{monthDate.setMonth(monthDate.getMonth()+1);renderMonth()};
 document.querySelectorAll(".mood").forEach(b=>b.onclick=()=>{mood=b.dataset.mood;document.querySelectorAll(".mood").forEach(x=>x.classList.toggle("selected",x===b))});
 document.getElementById("saveJournal").onclick=()=>{update(r=>{r.journal={mood,good:document.getElementById("good").value,need:document.getElementById("need").value}});document.getElementById("savedMsg").textContent="Записано. Спасибо, что уделила себе время ♡"};
+[["mealBreakfast","breakfast"],["mealLunch","lunch"],["mealDinner","dinner"],["mealGummy","gummy"],["morningExercise","exercise"]].forEach(([id,k])=>document.getElementById(id).addEventListener("change",e=>saveJourneyField(k,e.target.checked)));
+document.getElementById("steps").addEventListener("change",e=>saveJourneyField("steps",e.target.value));
+document.getElementById("copyReport").onclick=async()=>{let t=buildReport();try{await navigator.clipboard.writeText(t);document.getElementById("journeyStatus").textContent="Отчёт скопирован. Можно вставить его в личный Telegram-чат.";}catch(e){document.getElementById("journeyStatus").textContent="Не удалось скопировать автоматически. Выдели текст отчёта и скопируй вручную.";}};
+document.getElementById("finishDay").onclick=()=>{update(r=>{r.journey=r.journey||{};r.journey.finished=true;});document.getElementById("journeyStatus").textContent="День завершён. Завтра будет следующий номер.";};
 render();
 </script>
 </body>
