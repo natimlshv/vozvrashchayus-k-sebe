@@ -39,7 +39,7 @@ details{border:0}summary{cursor:pointer;color:var(--deep);font-weight:600;list-s
 .weeknav{display:flex;align-items:center;justify-content:space-between;gap:5px;margin:8px 0}.weeknav button{padding:7px 11px}.weeknav span{font-size:12px;text-align:center}.linkbtn{background:none;border:0;color:var(--deep);padding:8px 0;text-decoration:underline;font-size:12px}
 .rating{margin:12px 0}.ratinghead{display:flex;align-items:center;justify-content:space-between;font-size:13px;gap:8px}.ratinghead span:last-child{color:var(--deep);white-space:nowrap}.ratingbuttons{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px}.ratingbuttons button{background:#f9edf1;border:1px solid var(--line);color:var(--deep);border-radius:12px;padding:10px 0}.ratingbuttons button.active{background:#e8bdcb;border-color:#c78fa1;color:#69404e;font-weight:700}
 .achievement{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}.achievement:last-child{border:none}.achievement .medal{width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;background:#f1dfe5;color:var(--deep);border-radius:12px;font-size:20px}.achievement.locked .medal{background:#f3efef;color:#b09da4}.achievement div:nth-child(2){flex:1}
-.settingitem{padding:11px 0;border-bottom:1px solid var(--line)}.settingitem:last-child{border:0}.settingitem summary{color:var(--ink);font-size:14px}.settinghead{display:flex;align-items:center;justify-content:space-between;gap:8px}.settingitem label{font-size:12px;color:var(--muted);display:block;margin:7px 0 3px}.settingitem input[type=checkbox]{accent-color:var(--pink);width:18px;height:18px;vertical-align:middle}.settingitem select{width:100%}.settingitem .dayopts{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}.settingitem .dayopts label{display:flex;flex-direction:column;align-items:center;gap:3px;margin:4px 0}.settingitem .modeopts label{display:inline-block;margin-right:8px}.subtlebtn{background:#f1dfe5;color:#85586a}.settings-card[hidden]{display:none}.danger{color:#945b6d;background:none;border:0;padding:7px 0;font-size:12px;text-decoration:underline}.reflection p{font-size:13px;margin:12px 0 4px}.reflection textarea{min-height:65px}.hint{color:var(--muted);font-size:12px;line-height:1.45;margin-top:7px}.metric span{padding-right:8px}.metric b{white-space:nowrap}.datebar strong{text-align:center;font-size:14px}.status{margin-top:8px;min-height:1em}
+.settingitem{padding:11px 0;border-bottom:1px solid var(--line)}.settingitem:last-child{border:0}.settingitem summary{color:var(--ink);font-size:14px}.settinghead{display:flex;align-items:center;justify-content:space-between;gap:8px}.settingitem label{font-size:12px;color:var(--muted);display:block;margin:7px 0 3px}.settingitem input[type=checkbox]{accent-color:var(--pink);width:18px;height:18px;vertical-align:middle}.settingitem select{width:100%}.settingitem .dayopts{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}.settingitem .dayopts label{display:flex;flex-direction:column;align-items:center;gap:3px;margin:4px 0}.settingitem .modeopts label{display:inline-block;margin-right:8px}.subtlebtn{background:#f1dfe5;color:#85586a}.settings-card[hidden],#telegramOriginal[hidden],#telegramPreview[hidden]{display:none}.danger{color:#945b6d;background:none;border:0;padding:7px 0;font-size:12px;text-decoration:underline}.reflection p{font-size:13px;margin:12px 0 4px}.reflection textarea{min-height:65px}.hint{color:var(--muted);font-size:12px;line-height:1.45;margin-top:7px}.metric span{padding-right:8px}.metric b{white-space:nowrap}.datebar strong{text-align:center;font-size:14px}.status{margin-top:8px;min-height:1em}
 </style>
 </head>
 <body>
@@ -58,10 +58,10 @@ details{border:0}summary{cursor:pointer;color:var(--deep);font-weight:600;list-s
  <div class="card"><h2>Активность за неделю</h2><div class="weeknav"><button class="iconbtn" id="weekPrev" aria-label="Предыдущая неделя">‹</button><span id="weekLabel"></span><button class="iconbtn" id="weekNext" aria-label="Следующая неделя">›</button></div><div class="weekchart" id="stepsChart"></div><div class="pair"><div class="statbox"><div class="small">Среднее за день</div><strong id="stepsAvg">—</strong></div><div class="statbox"><div class="small">Всего шагов</div><strong id="stepsSum">—</strong></div></div><div class="small" id="stepsNote"></div><div class="metric"><span>Пилатес</span><b id="weekPilates">0</b></div><div class="metric"><span>Прогулки</span><b id="weekWalks">0</b></div><div class="metric"><span>Пилатес или прогулка (старые записи)</span><b id="weekLegacy">0</b></div><h3 style="margin-top:14px">Самочувствие за неделю</h3><div id="wellbeingSummary"></div><div class="hint">Среднее только по дням, когда ты поставила оценку.</div></div>
  <div class="card"><b>Моя статистика</b><div class="metric"><span>Дней с отметками</span><b id="daysMarked">0</b></div><div class="metric"><span>Всего выполнено привычек</span><b id="habitsDone">0</b></div><div class="metric"><span>Средний прогресс</span><b id="averageProgress">0%</b></div><div class="metric"><span>Дней с пилатесом или прогулкой</span><b id="movementDays">0</b></div></div>
  <div class="card"><h2>Маленькие победы</h2><div id="achievements"></div></div><div class="card"><b>Итоговая заметка</b><div class="small" style="margin-top:5px">Отчёт собирается автоматически из отметок во вкладке «Сегодня».</div><div class="report" id="dailyReport"></div><button class="btn" id="copyReport">Скопировать отчёт</button><button class="btn" id="finishDay" style="background:#9baa91">Завершить день</button><div class="small" id="journeyStatus" style="margin-top:8px"></div></div>
- <div class="card"><b>Резервная копия в iCloud</b><p class="small">Сохрани файл в iCloud Drive, чтобы при необходимости вернуть отметки, дневник, настройки и историю 180 дней.</p><button class="btn" id="exportBackup">Сохранить резервную копию</button><button class="btn" id="importBackup" style="background:#9baa91">Восстановить из копии</button><input id="backupFile" type="file" accept=".json,application/json" style="display:none"><div class="small" id="backupStatus" style="margin-top:9px">Файл будет содержать личные записи. Храни его в своём iCloud Drive.</div></div>
+ <div class="card"><h2>Импорт истории Telegram</h2><div class="small">Добавь прежние отчёты из подготовленного файла. Существующие записи, дневник и настройки останутся.</div><button class="btn" id="chooseTelegramHistory">Выбрать файл истории</button><input id="telegramHistoryFile" type="file" accept=".json,application/json" hidden><div id="telegramPreview" hidden><div class="report" id="telegramPreviewText"></div><button class="btn" id="confirmTelegramHistory">Добавить историю</button><button class="linkbtn" id="cancelTelegramHistory">Отмена</button></div><div class="small status" id="telegramHistoryStatus"></div></div><div class="card"><b>Резервная копия в iCloud</b><p class="small">Сохрани файл в iCloud Drive, чтобы при необходимости вернуть отметки, дневник, настройки и историю 180 дней.</p><button class="btn" id="exportBackup">Сохранить резервную копию</button><button class="btn" id="importBackup" style="background:#9baa91">Восстановить из копии</button><input id="backupFile" type="file" accept=".json,application/json" style="display:none"><div class="small" id="backupStatus" style="margin-top:9px">Файл будет содержать личные записи. Храни его в своём iCloud Drive.</div></div>
 </section>
 <section id="calendar" class="page"><div class="card"><h2 style="font:24px Georgia;color:#966779;margin:0">Календарь заботы</h2><div class="datebar"><button id="monthPrev">‹</button><strong id="monthLabel"></strong><button id="monthNext">›</button></div><div class="grid" id="monthGrid"></div><div class="small" style="margin-top:12px">Отмечены дни, в которые ты делала записи. Нажми на дату, чтобы открыть её.</div></div></section>
-<section id="journal" class="page"><div class="card"><h2 style="font:24px Georgia;color:#966779;margin:0 0 4px">Как я сегодня?</h2><div class="sub" id="journalDate"></div><p style="margin-bottom:8px">Моё настроение</p><div class="pillrow" id="moods"><button class="mood" data-mood="😊 Хорошее">😊</button><button class="mood" data-mood="🙂 Спокойное">🙂</button><button class="mood" data-mood="😐 Нейтральное">😐</button><button class="mood" data-mood="😔 Грустное">😔</button><button class="mood" data-mood="😣 Тяжёлое">😣</button></div><div id="ratings"></div><p>Что сегодня было хорошего?</p><textarea id="good" placeholder="Даже если это маленькая вещь..."></textarea><p>Что мне сегодня было нужно?</p><textarea id="need" placeholder="Отдых, поддержка, тишина, движение..."></textarea><button class="btn" id="saveJournal">Сохранить записи</button><div class="small" id="savedMsg" style="margin-top:8px"></div></div><div class="card reflection"><h2>Итоги недели</h2><div class="small" id="reflectionWeek"></div><div id="reflectionFields"></div><button class="btn" id="saveReflection">Сохранить итоги недели</button><div class="small status" id="reflectionMsg"></div></div><div class="quote">Тебе не нужно заслуживать отдых, заботу или хорошее отношение к себе.</div></section>
+<section id="journal" class="page"><div class="card"><h2 style="font:24px Georgia;color:#966779;margin:0 0 4px">Как я сегодня?</h2><div class="sub" id="journalDate"></div><p style="margin-bottom:8px">Моё настроение</p><div class="pillrow" id="moods"><button class="mood" data-mood="😊 Хорошее">😊</button><button class="mood" data-mood="🙂 Спокойное">🙂</button><button class="mood" data-mood="😐 Нейтральное">😐</button><button class="mood" data-mood="😔 Грустное">😔</button><button class="mood" data-mood="😣 Тяжёлое">😣</button></div><div id="ratings"></div><p>Что сегодня было хорошего?</p><textarea id="good" placeholder="Даже если это маленькая вещь..."></textarea><p>Что мне сегодня было нужно?</p><textarea id="need" placeholder="Отдых, поддержка, тишина, движение..."></textarea><button class="btn" id="saveJournal">Сохранить записи</button><div class="small" id="savedMsg" style="margin-top:8px"></div></div><div class="card" id="telegramOriginal" hidden><h2>Отчёт из Telegram</h2><div class="report" id="telegramOriginalText"></div></div><div class="card reflection"><h2>Итоги недели</h2><div class="small" id="reflectionWeek"></div><div id="reflectionFields"></div><button class="btn" id="saveReflection">Сохранить итоги недели</button><div class="small status" id="reflectionMsg"></div></div><div class="quote">Тебе не нужно заслуживать отдых, заботу или хорошее отношение к себе.</div></section>
 <div class="footer">Маленькие шаги тоже ведут вперёд ♡</div>
 </div>
 <nav class="tabs"><button class="active" data-page="home"><b>☑</b>Сегодня</button><button data-page="journey"><b>180</b>Мой путь</button><button data-page="calendar"><b>▦</b>Календарь</button><button data-page="journal"><b>✎</b>Дневник</button></nav>
@@ -76,6 +76,7 @@ const oldHabits=[h(0,"Подъём и стакан воды","05:30",0),h(1,"З�
 const movement=[h(12,"Пилатес","30 минут",2,[1,3,5],["normal"]),h(13,"Прогулка","",2,[2,4,6],["normal","weekend"])];
 const defaults=oldHabits.filter(x=>x.id!=="7").map(x=>({...x,days:[...x.days],modes:x.id==="0"?["normal"]:x.id==="1"?["normal","weekend"]:[...x.modes]})).concat(movement);
 const legacy=oldHabits.find(x=>x.id==="7");
+const untimedSupplement=h(14,"Витамины (псиллиум)","Время не указано",1);
 const ratingNames={energy:"Уровень энергии",emotion:"Эмоциональное состояние",self:"Удовлетворённость собой"};
 const reflectionNames=["Что у меня получилось?","Что забирало мою энергию?","Что приносило удовольствие?","Чего мне не хватало?","Что я хочу сделать для себя на следующей неделе?"];
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -114,10 +115,10 @@ function migrateRecord(r){if(!r||typeof r!=="object")return r;let ids=checksOf(r
  r.checks=ids.map(x=>/^\d+$/.test(x)?Number(x):x);r.legacyMigrated=true;return r}
 function migrateLegacy(){let s=store(),changed=false;for(let k of Object.keys(s)){if(!isDate(k)||!s[k]||typeof s[k]!=="object")continue;let before=JSON.stringify(s[k]);migrateRecord(s[k]);changed ||=before!==JSON.stringify(s[k])}if(changed)save(s)}
 function update(fn,refresh=true){let s=store(),k=key(selected),r=record(k,s);fn(r);r.legacyMigrated=true;s[k]=r;save(s);if(refresh)render()}
-function allKnown(k,m){let map=new Map([...oldHabits,...movement].map(x=>[x.id,x]));for(let v of m.history.filter(x=>x.from<=k))for(let h of v.habits)map.set(h.id,h);return map}
+function allKnown(k,m){let map=new Map([...oldHabits,...movement,untimedSupplement].map(x=>[x.id,x]));for(let v of m.history.filter(x=>x.from<=k))for(let h of v.habits)map.set(h.id,h);return map}
 function plan(k,r=record(k),m=meta()){
  let cfg=configAt(k,m),d=dateOf(k),mode=Object.hasOwn(modes,r.mode)?r.mode:([0,6].includes(d.getDay())?"weekend":"normal"),checked=checksOf(r);
- if(!cfg)return {historical:true,mode,scheduled:oldHabits,optional:movement,checked};
+ if(!cfg)return {historical:true,mode,scheduled:oldHabits,optional:checked.includes("14")?[...movement,untimedSupplement]:movement,checked};
  let scheduled=cfg.habits.filter(x=>x.enabled&&x.days.includes(d.getDay())&&x.modes.includes(mode));
  let optional=cfg.habits.filter(x=>x.enabled&&!scheduled.some(y=>y.id===x.id));
  // A previous combined movement check is evidence of activity, not evidence of Pilates or walking specifically.
@@ -127,8 +128,8 @@ function plan(k,r=record(k),m=meta()){
  for(let id of checked)if(!scheduled.some(x=>x.id===id)&&!optional.some(x=>x.id===id))optional.push({...known.get(id)||{id,name:"Прежняя привычка",time:"",group:4},enabled:false});
  return {historical:false,mode,scheduled,optional,checked};
 }
-function dailyProgress(k,r,m){let p=plan(k,r,m),n=p.scheduled.filter(x=>p.checked.includes(x.id)).length,total=p.scheduled.length;return {n,total,pct:total?Math.round(n/total*100):null}}
-function hasRecord(r){return !!(checksOf(r).length||stepsValue(r)!==null||r?.journal?.mood||r?.journal?.good||r?.journal?.need||Object.values(r?.journal?.ratings||{}).some(validRating)||r?.journey?.finished)}
+function dailyProgress(k,r,m){let p=plan(k,r,m),n=p.scheduled.filter(x=>p.checked.includes(x.id)).length,total=p.scheduled.length;return {n,total,pct:r?.telegramReport?null:total?Math.round(n/total*100):null}}
+function hasRecord(r){return !!(r?.telegramReport||checksOf(r).length||stepsValue(r)!==null||r?.journal?.mood||r?.journal?.good||r?.journal?.need||Object.values(r?.journal?.ratings||{}).some(validRating)||r?.journey?.finished)}
 function stepsValue(r){if(r?.steps===undefined||r.steps===null||String(r.steps).trim()==="")return null;let n=Number(r.steps);return Number.isFinite(n)&&n>=0?Math.round(n):null}
 function validRating(v){return Number.isInteger(v)&&v>=1&&v<=5}
 function setText(id,v){$(id).textContent=v}
@@ -136,7 +137,7 @@ function renderTasks(items,checked){let html="";for(let g=0;g<groups.length;g++)
  return html}
 function renderHome(){let k=key(selected),r=record(),p=plan(k,r),v=dailyProgress(k,r,meta());
  setText("dateLabel",fmt(selected));setText("percent",v.pct===null?"—":v.pct+"%");$("fill").style.width=(v.pct||0)+"%";
- setText("count",v.n+" из "+v.total+" запланированных");setText("progressText",v.total===0?"Сегодня без обязательных привычек":v.pct===100?"Ты уделила себе внимание. Спасибо!":"");
+ setText("count",r.telegramReport? p.checked.length+" отметок из отчёта и чек-листа":v.n+" из "+v.total+" запланированных");setText("progressText",r.telegramReport?"Архивный отчёт: полный чек-лист не оценивался":v.total===0?"Сегодня без обязательных привычек":v.pct===100?"Ты уделила себе внимание. Спасибо!":"");
  $("dayMode").value=p.mode;$("dayMode").disabled=p.historical;
  setText("modeHint",p.historical?"Для прошлых дат сохранён прежний список.":p.mode==="rest"?"Только привычки, выбранные для восстановления.":p.mode==="weekend"?"Привычки, выбранные для выходных.":"План по дням недели.");
  let optOpen=$("optionalTasks")?.open;
@@ -148,7 +149,8 @@ function buildReport(k=key(selected),r=record(k),m=meta()){
  let c=checksOf(r),known=allKnown(k,m),food=[],vit=[],act=[];
  for(let id of ["2","4","6"])if(c.includes(id))food.push((known.get(id)?.name||"").toLowerCase());
  for(let id of ["3","5"])if(c.includes(id)){let x=known.get(id);vit.push(x.time||x.name)}
- if(c.includes("1"))act.push("утренняя зарядка");if(c.includes("7"))act.push("пилатес или прогулка (старая отметка)");if(c.includes("12"))act.push("пилатес");if(c.includes("13"))act.push("прогулка");let st=stepsValue(r);if(st!==null)act.push(st.toLocaleString("ru-RU")+" шагов");
+ if(c.includes("14")&&!c.includes("3")&&!c.includes("5"))vit.push("псиллиум (время не указано)");
+ if(c.includes("1"))act.push("утренняя зарядка");if(c.includes("7")&&!c.includes("12")&&!c.includes("13"))act.push("пилатес или прогулка (старая отметка)");if(c.includes("12"))act.push("пилатес");if(c.includes("13"))act.push("прогулка");let st=stepsValue(r);if(st!==null)act.push(st.toLocaleString("ru-RU")+" шагов");
  let extra=c.filter(id=>id.startsWith("u-")).map(id=>known.get(id)?.name).filter(Boolean);
  return "День "+journeyNumber(dateOf(k))+"/180\n"+(food.length?"✅":"▫️")+" Питание: "+(food.join(", ")||"пока не отмечено")+".\n"+(vit.length?"✅":"▫️")+" Витамины: "+(vit.join(" и ")||"пока не отмечено")+".\n"+(act.length?"✅":"▫️")+" Физ.активность: "+(act.join(", ")||"пока не отмечено")+(extra.length?".\n✅ Другие привычки: "+extra.join(", "):"")+".";
 }
@@ -158,7 +160,7 @@ function renderWeek(){
  $("stepsChart").innerHTML=dates.map((d,i)=>{let n=values[i],height=n===null?4:Math.max(3,n/max*76),label=n===null?"—":n.toLocaleString("ru-RU");return '<button class="chartcol" data-date="'+key(d)+'" aria-label="'+esc(fmt(d)+" "+label+" шагов")+'"><div class="bararea"><span class="chartval">'+esc(label)+'</span><span class="bar '+(n===null?"no-data":"")+'" style="height:'+height+'px"></span></div><span class="chartlabel">'+["Пн","Вт","Ср","Чт","Пт","Сб","Вс"][i]+'</span><strong>'+d.getDate()+'</strong></button>'}).join("");
  q(".chartcol").forEach(b=>b.onclick=()=>selectDate(dateOf(b.dataset.date),"home"));
  setText("stepsAvg",numbers.length?Math.round(sum/numbers.length).toLocaleString("ru-RU"):"—");setText("stepsSum",numbers.length?sum.toLocaleString("ru-RU"):"—");setText("stepsNote","Шаги записаны за "+numbers.length+" из 7 дней. Среднее по заполненным дням.");
- for(let [id,el] of [["12","weekPilates"],["13","weekWalks"],["7","weekLegacy"]])setText(el,records.filter(r=>checksOf(r).includes(id)).length);
+ for(let [id,el] of [["12","weekPilates"],["13","weekWalks"],["7","weekLegacy"]])setText(el,records.filter(r=>checksOf(r).includes(id)&&(id!=="7"||!checksOf(r).some(x=>["12","13"].includes(x)))).length);
  $("wellbeingSummary").innerHTML=Object.entries(ratingNames).map(([id,name])=>{let v=records.map(r=>r.journal?.ratings?.[id]).filter(validRating);return '<div class="metric"><span>'+esc(name)+'</span><b>'+(v.length?(v.reduce((a,b)=>a+b,0)/v.length).toFixed(1).replace(".",",")+"/5":"—")+'</b></div>'}).join("");
 }
 function renderJourney(){let k=key(selected),r=record(),s=store(),m=meta(),day=journeyNumber(selected),dates=Object.keys(s).filter(k=>isDate(k)&&elapsed(k)>=1&&elapsed(k)<=180&&k<=today()),marked=dates.filter(k=>hasRecord(s[k])),progress=marked.map(k=>dailyProgress(k,s[k],m)).filter(x=>x.pct!==null),total=marked.reduce((sum,k)=>sum+checksOf(s[k]).length,0),move=marked.filter(k=>checksOf(s[k]).some(id=>["7","12","13"].includes(id))).length;
@@ -177,7 +179,7 @@ function renderMonth(){let y=monthDate.getFullYear(),m=monthDate.getMonth(),s=st
 function renderRatings(){ $("ratings").innerHTML=Object.entries(ratingNames).map(([id,name])=>'<div class="rating"><div class="ratinghead"><span>'+name+'</span><span>'+(validRating(ratingDraft[id])?ratingDraft[id]+"/5":"Не отмечено")+'</span></div><div class="ratingbuttons">'+[1,2,3,4,5].map(n=>'<button type="button" data-rating="'+id+'" data-score="'+n+'" class="'+(n<=ratingDraft[id]?"active":"")+'" aria-pressed="'+(n===ratingDraft[id])+'">'+n+'</button>').join("")+'</div></div>').join("");
  q("[data-rating]").forEach(b=>b.onclick=()=>{let id=b.dataset.rating,n=Number(b.dataset.score);if(ratingDraft[id]===n)delete ratingDraft[id];else ratingDraft[id]=n;renderRatings()})}
 function reflectionKey(){return key(monday(selected))}
-function renderJournal(){let j=record().journal||{};setText("journalDate",fmt(selected));$("good").value=j.good||"";$("need").value=j.need||"";mood=j.mood||"";q(".mood").forEach(b=>b.classList.toggle("selected",b.dataset.mood===mood));ratingDraft=copy(j.ratings||{});renderRatings();
+function renderJournal(){let rec=record(),j=rec.journal||{};$("telegramOriginal").hidden=!rec.telegramReport;setText("telegramOriginalText",rec.telegramReport?.text||"");setText("journalDate",fmt(selected));$("good").value=j.good||"";$("need").value=j.need||"";mood=j.mood||"";q(".mood").forEach(b=>b.classList.toggle("selected",b.dataset.mood===mood));ratingDraft=copy(j.ratings||{});renderRatings();
  let ref=read(REF,{})[reflectionKey()]||[];setText("reflectionWeek",weekText(monday(selected)));$("reflectionFields").innerHTML=reflectionNames.map((name,i)=>'<p><label for="ref'+i+'">'+name+'</label></p><textarea id="ref'+i+'">'+esc(ref[i]||"")+'</textarea>').join("");setText("savedMsg","");setText("reflectionMsg","");
 }
 function render(){renderHome();renderJourney();renderMonth();renderJournal()}
@@ -212,6 +214,46 @@ function setup(){
  $("exportBackup").onclick=async()=>{try{let blob=new Blob([JSON.stringify(payload(),null,2)],{type:"application/json"}),file=new File([blob],"vozvrashchayus-k-sebe-backup-"+today()+".json",{type:"application/json"});if(navigator.share&&(!navigator.canShare||navigator.canShare({files:[file]}))){await navigator.share({title:"Резервная копия трекера",text:"Сохрани файл в iCloud Drive.",files:[file]});setText("backupStatus","Копия подготовлена. Сохрани её в iCloud Drive.")}else{let url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=file.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);setText("backupStatus","Сохрани скачанный файл в iCloud Drive.")}}catch(e){if(e.name!=="AbortError")setText("backupStatus","Не удалось подготовить копию. Попробуй открыть трекер в Safari.")}};
  $("importBackup").onclick=()=>$("backupFile").click();$("backupFile").onchange=async e=>{let file=e.target.files?.[0];if(!file)return;try{let p=JSON.parse(await file.text());if(p?.app!=="Возвращаюсь к себе"||p.formatVersion!==1||!p.data||typeof p.data!=="object"||Array.isArray(p.data))throw Error("invalid");if(!confirm("Восстановить записи? Даты из файла заменят записи за те же даты. Остальные останутся. Настройки и итоги недели из копии будут объединены."))return;restorePayload(p);render();setText("backupStatus","Записи из резервной копии восстановлены.")}catch(err){setText("backupStatus","Не удалось прочитать файл. Выбери резервную копию трекера JSON.")}finally{e.target.value=""}};
 }
-initMeta();migrateLegacy();setup();render();
+
+let pendingTelegram=null;
+function validateTelegramArchive(p){
+ if(p?.app!=="Возвращаюсь к себе"||p.type!=="telegram-history"||p.formatVersion!==1||!p.data||typeof p.data!=="object"||Array.isArray(p.data))throw Error("invalid history");
+ const out={};for(let [k,r] of Object.entries(p.data)){
+  if(!isDate(k)||!r||typeof r!=="object"||elapsed(k)<1||elapsed(k)>180||r.telegramReport?.day!==elapsed(k)||typeof r.telegramReport.text!=="string"||r.telegramReport.text.length>16000||!Array.isArray(r.checks)||!r.checks.every(x=>[1,2,4,6,12,13,14].includes(x))||stepsValue(r)===null)throw Error("invalid report");
+  out[k]={checks:[...new Set(r.checks)],steps:String(stepsValue(r)),telegramReport:{day:r.telegramReport.day,text:r.telegramReport.text},legacyMigrated:true};
+ }
+ if(!Object.keys(out).length)throw Error("empty history");return out;
+}
+function archiveSummary(rows,s=store()){
+ let keys=Object.keys(rows).sort(),added=0,merged=0,skipped=0,conflicts=0;
+ for(let k of keys){let r=s[k];if(r?.telegramReport){skipped++;continue}if(r){merged++;if(stepsValue(r)!==null&&stepsValue(r)!==stepsValue(rows[k]))conflicts++}else added++}
+ return {keys,added,merged,skipped,conflicts};
+}
+function mergeTelegramHistory(rows){
+ let s=store(),summary=archiveSummary(rows,s);
+ for(let k of summary.keys){
+  if(s[k]?.telegramReport)continue;
+  let incoming=rows[k],existing=s[k]||{},c=checksOf(existing),newIds=checksOf(incoming);
+  // No invented time slot. If a timed supplement check already exists, keep that data and do not duplicate.
+  if(c.includes("3")||c.includes("5"))newIds=newIds.filter(id=>id!=="14");
+  // Keep any existing movement marker unchanged; the report suppresses duplicate descriptions.
+  s[k]={...existing,checks:[...new Set([...c,...newIds])].map(x=>/^\d+$/.test(x)?Number(x):x),steps:stepsValue(existing)===null?incoming.steps:existing.steps,telegramReport:incoming.telegramReport,legacyMigrated:true};
+ }
+ save(s);return summary;
+}
+function closeTelegramPreview(){pendingTelegram=null;$("telegramPreview").hidden=true;$("telegramHistoryFile").value=""}
+function setupTelegramImport(){
+ $("chooseTelegramHistory").onclick=()=>$("telegramHistoryFile").click();
+ $("telegramHistoryFile").onchange=async e=>{let f=e.target.files?.[0];if(!f)return;closeTelegramPreview();setText("telegramHistoryStatus","");
+  try{pendingTelegram=validateTelegramArchive(JSON.parse(await f.text()));let a=archiveSummary(pendingTelegram);
+   setText("telegramPreviewText",a.keys.length+" отчётов · "+short(dateOf(a.keys[0]))+" — "+short(dateOf(a.keys.at(-1)))+"\nНовых дней: "+a.added+"\nОбъединить с имеющимися: "+a.merged+"\nУже импортировано: "+a.skipped+(a.conflicts?"\nРасхождения в шагах: "+a.conflicts+" (сохранятся текущие значения)":"")+"\nЛичные дневники и настройки не заменяются.");
+   $("telegramPreview").hidden=false;
+  }catch(e){setText("telegramHistoryStatus","Не удалось прочитать историю. Выбери подготовленный JSON-файл.")}
+ };
+ $("cancelTelegramHistory").onclick=closeTelegramPreview;
+ $("confirmTelegramHistory").onclick=()=>{if(!pendingTelegram)return;try{let a=mergeTelegramHistory(pendingTelegram);closeTelegramPreview();render();setText("telegramHistoryStatus","Добавлено дней: "+a.added+"; дополнено: "+a.merged+"; без изменений: "+a.skipped+".")}catch(e){setText("telegramHistoryStatus","Не удалось сохранить историю. Проверь доступное место и повтори попытку.")}};
+}
+
+initMeta();migrateLegacy();setup();setupTelegramImport();render();
 
 </script></body></html>
