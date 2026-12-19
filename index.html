@@ -46,7 +46,7 @@ details{border:0}summary{cursor:pointer;color:var(--deep);font-weight:600;list-s
 <div class="app">
 <header><div class="headerline"><h1>Возвращаюсь к себе 🌷</h1><button class="iconbtn settings-open" id="openSettings" aria-label="Настройки привычек">⚙</button></div><div class="sub">С любовью и в своём темпе.</div></header>
 <section id="home" class="page active">
- <div class="card settings-card" id="settingsCard" hidden><h2>Мои привычки</h2><div class="small">Изменения действуют с сегодняшнего дня. Старые отметки остаются в истории. Время здесь — ориентир; напоминания Telegram настраиваются отдельно.</div><div id="settingsList"></div><button class="btn subtlebtn" id="addHabit">＋ Добавить привычку</button><button class="btn" id="saveSettings">Сохранить настройки</button><button class="linkbtn" id="cancelSettings">Закрыть без сохранения</button><div class="small status" id="settingsMsg"></div></div>
+ <div class="card settings-card" id="settingsCard" hidden><h2>Мои привычки</h2><div class="small">Изменения действуют с сегодняшнего дня. Старые отметки остаются в истории. В каждом разделе привычки упорядочены по времени. Время здесь — ориентир; напоминания Telegram настраиваются отдельно.</div><div id="settingsList"></div><button class="btn subtlebtn" id="addHabit">＋ Добавить привычку</button><button class="btn" id="saveSettings">Сохранить настройки</button><button class="linkbtn" id="cancelSettings">Закрыть без сохранения</button><div class="small status" id="settingsMsg"></div></div>
  <div class="datebar"><button id="prev">‹</button><strong id="dateLabel"></strong><button id="next">›</button></div>
  <div class="card"><div class="progress-head"><div><b>Мой день</b><div class="small" id="progressText">Каждая маленькая галочка имеет значение</div></div><div class="percent" id="percent">0%</div></div><div class="track"><div class="fill" id="fill"></div></div><div class="small" id="count">0 отметок</div><div class="modebar"><span class="small">Режим дня</span><select id="dayMode" aria-label="Режим дня"><option value="normal">Обычный день</option><option value="rest">Восстановление</option><option value="weekend">Выходной</option></select></div><div class="hint" id="modeHint"></div></div>
  <div class="card" id="checklist"></div>
@@ -133,7 +133,28 @@ function hasRecord(r){return !!(r?.telegramReport||checksOf(r).length||stepsValu
 function stepsValue(r){if(r?.steps===undefined||r.steps===null||String(r.steps).trim()==="")return null;let n=Number(r.steps);return Number.isFinite(n)&&n>=0?Math.round(n):null}
 function validRating(v){return Number.isInteger(v)&&v>=1&&v<=5}
 function setText(id,v){$(id).textContent=v}
-function renderTasks(items,checked){let html="";for(let g=0;g<groups.length;g++){let list=items.filter(x=>x.group===g);if(!list.length)continue;html+='<div class="section-title">'+esc(groups[g]).toUpperCase()+'</div>';for(let x of list){let yes=checked.includes(x.id);html+='<div class="task '+(yes?"done":"")+'" role="checkbox" tabindex="0" aria-checked="'+yes+'" data-id="'+esc(x.id)+'"><div class="check"></div><div class="taskname">'+esc(x.name)+'</div>'+(x.time?'<span class="tag">'+esc(x.time)+'</span>':'')+'</div>'}}
+// Sort display copies only; saved IDs and configuration history never change.
+function clockMinutes(value){
+ const match=String(value??"").trim().match(/^(\d{1,2})\s*[:.]\s*(\d{2})(?!\d)/);
+ if(!match)return null;
+ const hour=Number(match[1]),minute=Number(match[2]);
+ return hour<24&&minute<60?hour*60+minute:null;
+}
+function orderedHabits(items){
+ const wakeTimes=items.filter(x=>String(x.name).toLowerCase().includes("подъём")||String(x.name).toLowerCase().includes("подъем")).map(x=>clockMinutes(x.time)).filter(x=>x!==null);
+ const wake=wakeTimes.length?Math.min(...wakeTimes):null;
+ function rank(x){
+  const exact=clockMinutes(x.time);if(exact!==null)return exact;
+  const time=String(x.time||"").toLowerCase();
+  // Text hints determine display order only; no actual time is assigned.
+  if(/утрен|утро/.test(time))return wake===null?360:wake+0.5;
+  if(/перед сном/.test(time))return 1319;
+  if(/вечер/.test(time))return 1200;
+  return Infinity;
+ }
+ return items.map((habit,i)=>({habit,i,rank:rank(habit)})).sort((a,b)=>a.habit.group-b.habit.group||(a.rank===b.rank? a.i-b.i:a.rank<b.rank?-1:1)).map(x=>x.habit);
+}
+function renderTasks(items,checked){let html="";for(let g=0;g<groups.length;g++){let list=orderedHabits(items).filter(x=>x.group===g);if(!list.length)continue;html+='<div class="section-title">'+esc(groups[g]).toUpperCase()+'</div>';for(let x of list){let yes=checked.includes(x.id);html+='<div class="task '+(yes?"done":"")+'" role="checkbox" tabindex="0" aria-checked="'+yes+'" data-id="'+esc(x.id)+'"><div class="check"></div><div class="taskname">'+esc(x.name)+'</div>'+(x.time?'<span class="tag">'+esc(x.time)+'</span>':'')+'</div>'}}
  return html}
 function renderHome(){let k=key(selected),r=record(),p=plan(k,r),v=dailyProgress(k,r,meta());
  setText("dateLabel",fmt(selected));setText("percent",v.pct===null?"—":v.pct+"%");$("fill").style.width=(v.pct||0)+"%";
@@ -147,11 +168,18 @@ function renderHome(){let k=key(selected),r=record(),p=plan(k,r),v=dailyProgress
 }
 function buildReport(k=key(selected),r=record(k),m=meta()){
  let c=checksOf(r),known=allKnown(k,m),food=[],vit=[],act=[];
- for(let id of ["2","4","6"])if(c.includes(id))food.push((known.get(id)?.name||"").toLowerCase());
+ const mealNames={"2":"завтрак","4":"обед","6":"ужин"};
+ const mealVariants=new Set();
+ for(let id of ["2","4","6"]){
+  const name=mealNames[id],variants=c.filter(v=>v.startsWith("u-")&&known.get(v)?.name.trim().toLowerCase()===name);
+  variants.forEach(v=>mealVariants.add(v));
+  if(c.includes(id))food.push((known.get(id)?.name||name).toLowerCase());
+  else if(variants.length)food.push(name);
+ }
  for(let id of ["3","5"])if(c.includes(id)){let x=known.get(id);vit.push(x.time||x.name)}
  if(c.includes("14")&&!c.includes("3")&&!c.includes("5"))vit.push("псиллиум (время не указано)");
  if(c.includes("1"))act.push("утренняя зарядка");if(c.includes("7")&&!c.includes("12")&&!c.includes("13"))act.push("пилатес или прогулка (старая отметка)");if(c.includes("12"))act.push("пилатес");if(c.includes("13"))act.push("прогулка");let st=stepsValue(r);if(st!==null)act.push(st.toLocaleString("ru-RU")+" шагов");
- let extra=c.filter(id=>id.startsWith("u-")).map(id=>known.get(id)?.name).filter(Boolean);
+ let extra=c.filter(id=>id.startsWith("u-")&&!mealVariants.has(id)).map(id=>known.get(id)?.name).filter(Boolean);
  return "День "+journeyNumber(dateOf(k))+"/180\n"+(food.length?"✅":"▫️")+" Питание: "+(food.join(", ")||"пока не отмечено")+".\n"+(vit.length?"✅":"▫️")+" Витамины: "+(vit.join(" и ")||"пока не отмечено")+".\n"+(act.length?"✅":"▫️")+" Физ.активность: "+(act.join(", ")||"пока не отмечено")+(extra.length?".\n✅ Другие привычки: "+extra.join(", "):"")+".";
 }
 function renderWeek(){
@@ -187,7 +215,7 @@ function showPage(id){q(".page").forEach(p=>p.classList.toggle("active",p.id===i
 function selectDate(d,page){selected=d;monthDate=new Date(d.getFullYear(),d.getMonth(),1);weekDate=monday(d);render();if(page)showPage(page)}
 function toggleSettings(open){$("settingsCard").hidden=!open;if(open){showPage("home");settingsDraft=copy(configAt(today())?.habits||defaults);renderSettings();$("settingsCard").scrollIntoView({block:"start",behavior:"smooth"})}else settingsDraft=null}
 function collectSettings(){if(!settingsDraft)return;for(let el of q(".settingitem")){let x=settingsDraft.find(h=>h.id===el.dataset.habit);if(!x)continue;x.name=el.querySelector(".habit-name").value;x.time=el.querySelector(".habit-time").value;x.group=Number(el.querySelector(".habit-group").value);x.enabled=el.querySelector(".habit-enabled").checked;x.days=[...el.querySelectorAll("[data-dayopt]:checked")].map(e=>Number(e.value));x.modes=[...el.querySelectorAll("[data-modeopt]:checked")].map(e=>e.value)}}
-function renderSettings(openId=""){setText("settingsMsg","");$("settingsList").innerHTML=settingsDraft.map(x=>'<details class="settingitem" data-habit="'+esc(x.id)+'" '+(x.id===openId?"open":"")+'><summary>'+esc(x.name||"Новая привычка")+(x.time?" · "+esc(x.time):"")+(x.enabled?"":" (пауза)")+'</summary><label>Название<input class="habit-name" type="text" maxlength="80" value="'+esc(x.name)+'"></label><label>Время или подсказка<input class="habit-time" type="text" maxlength="40" placeholder="Например, 20:10" value="'+esc(x.time)+'"></label><label>Раздел<select class="habit-group">'+groups.map((g,i)=>'<option value="'+i+'" '+(x.group===i?"selected":"")+'>'+esc(g)+'</option>').join("")+'</select></label><label>Дни недели</label><div class="dayopts">'+allDays.map((d,i)=>'<label><input type="checkbox" data-dayopt value="'+d+'" '+(x.days.includes(d)?"checked":"")+'>'+["Пн","Вт","Ср","Чт","Пт","Сб","Вс"][i]+'</label>').join("")+'</div><label>Режимы</label><div class="modeopts">'+Object.entries(modes).map(([id,name])=>'<label><input type="checkbox" data-modeopt value="'+id+'" '+(x.modes.includes(id)?"checked":"")+'>'+name+'</label>').join("")+'</div><label><input type="checkbox" class="habit-enabled" '+(x.enabled?"checked":"")+'> Активна</label><button class="danger" data-remove="'+esc(x.id)+'">Убрать из будущего плана</button></details>').join("");
+function renderSettings(openId=""){setText("settingsMsg","");$("settingsList").innerHTML=orderedHabits(settingsDraft).map(x=>'<details class="settingitem" data-habit="'+esc(x.id)+'" '+(x.id===openId?"open":"")+'><summary>'+esc(x.name||"Новая привычка")+(x.time?" · "+esc(x.time):"")+(x.enabled?"":" (пауза)")+'</summary><label>Название<input class="habit-name" type="text" maxlength="80" value="'+esc(x.name)+'"></label><label>Время или подсказка<input class="habit-time" type="text" maxlength="40" placeholder="Например, 20:10" value="'+esc(x.time)+'"></label><label>Раздел<select class="habit-group">'+groups.map((g,i)=>'<option value="'+i+'" '+(x.group===i?"selected":"")+'>'+esc(g)+'</option>').join("")+'</select></label><label>Дни недели</label><div class="dayopts">'+allDays.map((d,i)=>'<label><input type="checkbox" data-dayopt value="'+d+'" '+(x.days.includes(d)?"checked":"")+'>'+["Пн","Вт","Ср","Чт","Пт","Сб","Вс"][i]+'</label>').join("")+'</div><label>Режимы</label><div class="modeopts">'+Object.entries(modes).map(([id,name])=>'<label><input type="checkbox" data-modeopt value="'+id+'" '+(x.modes.includes(id)?"checked":"")+'>'+name+'</label>').join("")+'</div><label><input type="checkbox" class="habit-enabled" '+(x.enabled?"checked":"")+'> Активна</label><button class="danger" data-remove="'+esc(x.id)+'">Убрать из будущего плана</button></details>').join("");
  q("[data-remove]").forEach(b=>b.onclick=()=>{collectSettings();if(!confirm("Убрать привычку из будущего плана? Прежние отметки сохранятся."))return;settingsDraft=settingsDraft.filter(x=>x.id!==b.dataset.remove);renderSettings()})}
 function saveSettings(){collectSettings();if(settingsDraft.some(x=>!x.name.trim())){setText("settingsMsg","Укажи название каждой привычки.");return}let m=meta(),k=today(),habits=settingsDraft.map(normalizeHabit).filter(Boolean);
  // Retain names of removed habits through earlier history and any already completed record today.
