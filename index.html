@@ -59,6 +59,7 @@ header h1{flex:1;min-width:0}header .headerline{gap:6px}.appearance-open{font-si
 @media(max-width:360px){header h1{font-size:22px}.header-actions button{padding:7px 8px}.theme-choice{font-size:10px}.practice-grid{grid-template-columns:1fr}}
 .joy-chip{border:1px solid var(--line);background:var(--soft);color:var(--deep);border-radius:12px;padding:8px 10px;font-size:12px;min-height:35px}.joy-chip.active{background:var(--pink2);outline:1px solid var(--pink)}.balance-line .range-value{color:var(--deep)}.balance-line button{border:0;background:none;color:var(--muted);font-size:11px;padding:3px 0;text-decoration:underline}.joyform{margin-top:10px}.joy-entry small{color:var(--muted)}
 </style>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 </head>
 <body>
 <div class="app">
@@ -77,7 +78,7 @@ header h1{flex:1;min-width:0}header .headerline{gap:6px}.appearance-open{font-si
  <div class="card"><h2>Моя активность</h2><div class="segment" id="statsSegments"><button data-period="week">Неделя</button><button data-period="month">Месяц</button><button data-period="all">180 дней</button></div><div class="weeknav"><button class="iconbtn" id="weekPrev" aria-label="Предыдущий период">‹</button><span id="weekLabel"></span><button class="iconbtn" id="weekNext" aria-label="Следующий период">›</button></div><div id="stepsChart"></div><div class="pair"><div class="statbox"><div class="small">Среднее за день</div><strong id="stepsAvg">—</strong></div><div class="statbox"><div class="small">Всего шагов</div><strong id="stepsSum">—</strong></div></div><div class="small" id="stepsNote"></div><div class="metric"><span>Утренняя зарядка</span><b id="periodExercise">0</b></div><div class="metric"><span>Пилатес</span><b id="weekPilates">0</b></div><div class="metric"><span>Прогулки</span><b id="weekWalks">0</b></div><div class="metric" id="legacyMetric"><span>Пилатес или прогулка (старые записи)</span><b id="weekLegacy">0</b></div><div class="stats-divider"><h3>Динамика самочувствия</h3><div id="wellbeingChart"></div><div id="wellbeingSummary"></div><div class="hint">Средние значения только по заполненным дням.</div></div><button class="btn subtlebtn" id="copyPeriod">Скопировать итог периода</button><div id="periodStatus" class="small status"></div></div>
  <div class="card"><b>Моя статистика</b><div class="metric"><span>Дней с отметками</span><b id="daysMarked">0</b></div><div class="metric"><span>Всего выполнено привычек</span><b id="habitsDone">0</b></div><div class="metric"><span>Средний прогресс</span><b id="averageProgress">0%</b></div><div class="metric"><span>Дней с пилатесом или прогулкой</span><b id="movementDays">0</b></div></div>
  <div class="card"><h2>Маленькие победы</h2><div id="achievements"></div><div id="realAchievements"></div></div><div class="card"><b>Итоговая заметка</b><div class="small" style="margin-top:5px">Отчёт собирается автоматически из отметок во вкладке «Сегодня».</div><div class="report" id="dailyReport"></div><button class="btn" id="copyReport">Скопировать отчёт</button><button class="btn" id="finishDay" style="background:#9baa91">Завершить день</button><div class="small" id="journeyStatus" style="margin-top:8px"></div></div>
- <div class="card"><h2>Импорт истории Telegram</h2><div class="small">Добавь прежние отчёты из подготовленного файла. Существующие записи, дневник и настройки останутся.</div><button class="btn" id="chooseTelegramHistory">Выбрать файл истории</button><input id="telegramHistoryFile" type="file" accept=".json,application/json" hidden><div id="telegramPreview" hidden><div class="report" id="telegramPreviewText"></div><button class="btn" id="confirmTelegramHistory">Добавить историю</button><button class="linkbtn" id="cancelTelegramHistory">Отмена</button></div><div class="small status" id="telegramHistoryStatus"></div></div><div class="card"><b>Резервная копия в iCloud</b><p class="small">Сохрани файл в iCloud Drive, чтобы при необходимости вернуть отметки, дневник, настройки и историю 180 дней.</p><button class="btn" id="exportBackup">Сохранить резервную копию</button><button class="btn" id="importBackup" style="background:#9baa91">Восстановить из копии</button><input id="backupFile" type="file" accept=".json,application/json" style="display:none"><div class="small" id="backupStatus" style="margin-top:9px">Файл будет содержать личные записи. Храни его в своём iCloud Drive.</div></div>
+ <div class="card"><h2>Облачная синхронизация</h2><div class="small" id="cloudStatus">Облако не подключено.</div><div class="hint" id="cloudLast"></div><button class="btn" id="cloudSync">Подключить / синхронизировать</button><div id="cloudConflict" hidden><p class="small">Только спорные поля будут выбраны из указанной версии.</p><button class="btn subtlebtn" id="cloudUseLocal">Сохранить локальный вариант</button><button class="btn subtlebtn" id="cloudUseRemote">Сохранить вариант из облака</button></div><button class="linkbtn" id="cloudDisable" hidden>Отключить автосинхронизацию</button></div><div class="card"><h2>Импорт истории Telegram</h2><div class="small">Добавь прежние отчёты из подготовленного файла. Существующие записи, дневник и настройки останутся.</div><button class="btn" id="chooseTelegramHistory">Выбрать файл истории</button><input id="telegramHistoryFile" type="file" accept=".json,application/json" hidden><div id="telegramPreview" hidden><div class="report" id="telegramPreviewText"></div><button class="btn" id="confirmTelegramHistory">Добавить историю</button><button class="linkbtn" id="cancelTelegramHistory">Отмена</button></div><div class="small status" id="telegramHistoryStatus"></div></div><div class="card"><b>Резервная копия в iCloud</b><p class="small">Сохрани файл в iCloud Drive, чтобы при необходимости вернуть отметки, дневник, настройки и историю 180 дней.</p><button class="btn" id="exportBackup">Сохранить резервную копию</button><button class="btn" id="importBackup" style="background:#9baa91">Восстановить из копии</button><input id="backupFile" type="file" accept=".json,application/json" style="display:none"><div class="small" id="backupStatus" style="margin-top:9px">Файл будет содержать личные записи. Храни его в своём iCloud Drive.</div></div>
 </section>
 <section id="calendar" class="page"><div class="card"><h2 style="font:24px Georgia;color:var(--deep);margin:0">Календарь заботы</h2><div class="datebar"><button id="monthPrev">‹</button><strong id="monthLabel"></strong><button id="monthNext">›</button></div><div class="grid" id="monthGrid"></div><div class="small" style="margin-top:12px">Отмечены дни, в которые ты делала записи. Нажми на дату, чтобы открыть её.</div></div></section>
 <section id="journal" class="page"><div class="card"><h2 style="font:24px Georgia;color:var(--deep);margin:0 0 4px">Как я сегодня?</h2><div class="sub" id="journalDate"></div><p style="margin-bottom:8px">Моё настроение</p><div class="pillrow" id="moods"><button class="mood" data-mood="😊 Хорошее">😊</button><button class="mood" data-mood="🙂 Спокойное">🙂</button><button class="mood" data-mood="😐 Нейтральное">😐</button><button class="mood" data-mood="😔 Грустное">😔</button><button class="mood" data-mood="😣 Тяжёлое">😣</button></div><div id="ratings"></div><div id="pastJournalText" class="report" hidden></div><button class="btn" id="saveJournal">Сохранить оценки</button><div class="small" id="savedMsg" style="margin-top:8px"></div></div><div class="card" id="telegramOriginal" hidden><h2>Отчёт из Telegram</h2><div class="report" id="telegramOriginalText"></div></div><div class="card" id="pastReflection" hidden><details><summary class="panel-summary">Сохранённая рефлексия недели</summary><div class="small" id="reflectionWeek"></div><div class="report" id="reflectionFields"></div></details></div>
@@ -105,7 +106,7 @@ const reflectionNames=["Что у меня получилось?","Что заб
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const copy=x=>JSON.parse(JSON.stringify(x));
 function read(k,fallback){try{const v=JSON.parse(localStorage.getItem(k)||"null");return v??fallback}catch(e){return fallback}}
-function write(k,v){localStorage.setItem(k,JSON.stringify(v))}
+function write(k,v){localStorage.setItem(k,JSON.stringify(v));if([DATA,META,REF,EXTRA].includes(k))scheduleCloud()}
 const store=()=>read(DATA,{}),save=s=>write(DATA,s);
 const key=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-");
 const dateOf=k=>{let [y,m,d]=k.split("-").map(Number);return new Date(y,m-1,d,12)};
@@ -448,6 +449,112 @@ function setupWellness(){
  $("saveBalance").onclick=()=>{changeExtra(e=>e.balance[balanceKey()]=[...balanceDraft]);setText("balanceMsg","Оценки сохранены. Можешь пересмотреть их позже.")};
 }
 
-initMeta();migrateLegacy();setup();setupTelegramImport();setupWellness();render();
+const SYNC_KEY="selfcare-cloud-v1",SYNC_API="https://selfcare-db.natalya-mlshv.workers.dev/api/sync";
+let cloudReady=false,cloudApplying=false,cloudBusy=false,cloudTimer=null,cloudConflict=false;
+const plainCloud=x=>!!x&&typeof x==="object"&&!Array.isArray(x);
+const cloneCloud=x=>x===undefined?undefined:JSON.parse(JSON.stringify(x));
+const syncMeta=()=>read(SYNC_KEY,{enabled:false,base:null,revision:0,owner:null,last:null});
+function setSyncMeta(x){localStorage.setItem(SYNC_KEY,JSON.stringify(x))}
+const stableCloud=x=>Array.isArray(x)?x.map(stableCloud):plainCloud(x)?Object.fromEntries(Object.keys(x).sort().map(k=>[k,stableCloud(x[k])])):x;
+const equalCloud=(a,b)=>JSON.stringify(stableCloud(a))===JSON.stringify(stableCloud(b));
+function cloudSnapshot(){let p=payload();delete p.exportedAt;return p}
+function validCloudSnapshot(x){return plainCloud(x)&&x.app==="Возвращаюсь к себе"&&x.formatVersion===1&&plainCloud(x.data)&&plainCloud(x.settings)&&Array.isArray(x.settings.history)&&plainCloud(x.reflections)&&plainCloud(x.extras)}
+function cloudShape(s){
+ if(!s)return {};
+ let out=cloneCloud(s);out.settings={...out.settings,history:Object.fromEntries((out.settings?.history||[]).map(v=>[v.from,v.habits]))};return out;
+}
+function fromCloudShape(s){let x=cloneCloud(s);x.settings={...x.settings,history:Object.entries(x.settings?.history||{}).sort(([a],[b])=>a.localeCompare(b)).map(([from,habits])=>({from,habits}))};return x}
+function mergeSetCloud(b,l,r,path){
+ const arr=x=>Array.isArray(x)?x:[];
+ const values=[...arr(b),...arr(l),...arr(r)],str=x=>String(x),bs=new Set(arr(b).map(str)),ls=new Set(arr(l).map(str)),rs=new Set(arr(r).map(str));
+ let out=[];for(let val of new Set(values.map(str))){let x=bs.has(val),y=ls.has(val),z=rs.has(val),include=y===z?y:y===x?z:y;if(include)out.push(path.at(-1)==="checks"&&/^\d+$/.test(val)?Number(val):val)}
+ return out;
+}
+function mergeThreeCloud(b,l,r,path=[],conflicts=[],policy=null){
+ if(equalCloud(l,r))return cloneCloud(l);
+ if(equalCloud(b,l))return cloneCloud(r);
+ if(equalCloud(b,r))return cloneCloud(l);
+ if((path.at(-1)==="checks"||path[0]==="extras"&&path[1]==="joy"&&path.length===3)&&Array.isArray(l)&&Array.isArray(r))return mergeSetCloud(b,l,r,path);
+ if(plainCloud(l)&&plainCloud(r)&&(plainCloud(b)||b===undefined)){
+  let out={};for(let k of new Set([...Object.keys(b||{}),...Object.keys(l),...Object.keys(r)])){if(["__proto__","constructor","prototype"].includes(k))continue;let x=mergeThreeCloud(b?.[k],l[k],r[k],[...path,k],conflicts,policy);if(x!==undefined)out[k]=x}return out;
+ }
+ conflicts.push(path.join("."));return cloneCloud(policy==="remote"?r:l);
+}
+function mergeCloud(base,local,remote,policy){let conflicts=[];let shaped=mergeThreeCloud(base?cloudShape(base):undefined,cloudShape(local),cloudShape(remote),[],conflicts,policy);return {snapshot:fromCloudShape(shaped),conflicts}}
+function isVirginCloud(s){
+ let ex=s.extras||{},history=s.settings.history||[];
+ return !Object.keys(s.data).length&&!Object.keys(s.reflections).length&&!Object.keys(ex.balance||{}).length&&!Object.keys(ex.joy||{}).length&&!(ex.vacations||[]).length&&ex.theme==="rose"&&ex.intensity===100&&history.length===1&&history[0].from===today()&&equalCloud(history[0].habits,defaults.map(normalizeHabit));
+}
+function cloudStatus(message,conflict=false){setText("cloudStatus",message);$("cloudConflict").hidden=!conflict;cloudConflict=conflict;let m=syncMeta();$("cloudDisable").hidden=!m.enabled;setText("cloudLast",m.last?"Последняя синхронизация: "+new Date(m.last).toLocaleString("ru-RU",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"Автосинхронизация ещё не подключена.")}
+const cloudErrors={telegram_required:"Открой трекер через кнопку «Мой трекер» в Telegram.",expired_telegram:"Заново открой мини-приложение из Telegram.",invalid_telegram:"Не удалось подтвердить вход Telegram. Проверь BOT_TOKEN и заново открой приложение.",token_not_configured:"В Cloudflare ещё не добавлен секрет BOT_TOKEN.",owner_not_configured:"Сначала укажи OWNER_ID в Cloudflare.",not_owner:"Доступ разрешён только владельцу трекера.",database_not_bound:"В Worker не найдена привязка DB.",origin_not_allowed:"Адрес GitHub Pages не совпадает с разрешённым APP_ORIGIN.",revision_conflict:"Данные изменились в облаке. Повтори синхронизацию.",too_large:"Файл истории слишком большой для текущего формата.",invalid_snapshot:"Формат данных не совпадает. Локальная история сохранена.",server_error:"Сервер пока не готов. Проверь привязку базы данных и настройки Worker."};
+async function cloudAPI(action,body={}){
+ const initData=window.Telegram?.WebApp?.initData;if(!initData)throw Error("telegram_required");
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),17000);
+ try{
+  const res=await fetch(SYNC_API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action,initData,...body}),cache:"no-store",signal:controller.signal});
+  let data;try{data=await res.json()}catch{throw Error("server_error")}
+  if(!res.ok||data.error)throw Error(data.error||"server_error");return data;
+ }finally{clearTimeout(timer)}
+}
+function applyCloudState(s){
+ if(!validCloudSnapshot(s))throw Error("invalid_snapshot");
+ // Keep one local safety copy before a cloud-based change.
+ localStorage.setItem("selfcare-cloud-before-merge",JSON.stringify(cloudSnapshot()));
+ cloudApplying=true;
+ try{write(DATA,s.data);write(META,normalizeMeta(s.settings));write(REF,s.reflections);saveExtra(s.extras);initMeta();migrateLegacy();applyTheme();renderAppearance();renderVacations();renderBalance();render()}finally{cloudApplying=false}
+}
+function scheduleCloud(delay=1500){
+ if(!cloudReady||cloudApplying||!syncMeta().enabled||cloudConflict)return;
+ clearTimeout(cloudTimer);cloudTimer=setTimeout(()=>syncCloud(false),delay);
+}
+async function syncCloud(manual=false,policy=null){
+ if(cloudBusy){if(manual)cloudStatus("Синхронизация уже выполняется…");return}
+ let m=syncMeta();if(!manual&&!m.enabled)return;if(!manual&&cloudConflict)return;
+ if(!manual&&(settingsDraft||["INPUT","TEXTAREA","SELECT"].includes(document.activeElement?.tagName))){scheduleCloud(4000);return}
+ cloudBusy=true;clearTimeout(cloudTimer);$("cloudSync").disabled=true;
+ $("cloudDisable").disabled=true;
+ cloudStatus("Проверяю облако…");
+ try{
+  const identity=await cloudAPI("identity");
+  if(m.owner&&m.owner!==identity.userId)throw Error("not_owner");
+  if(!identity.ready){cloudStatus("Твой Telegram ID: "+identity.userId+". Укажи его в Cloudflare как OWNER_ID. Данные пока не отправлены.");return}
+  const remote=await cloudAPI("pull");
+  if(!Number.isSafeInteger(remote.revision)||remote.revision<0||remote.snapshot!==null&&!validCloudSnapshot(remote.snapshot))throw Error("invalid_snapshot");
+  const local=cloudSnapshot(),first=!m.enabled&&!m.base;
+  if(first&&manual&&!confirm(remote.snapshot?"Подключить облако и объединить историю с текущими записями?":"Подключить облако и сохранить в нём текущую личную историю?")){cloudStatus("Подключение отменено.");return}
+  let target=local,conflicts=[];
+  if(remote.snapshot){
+    if(first&&isVirginCloud(local))target=remote.snapshot;
+    else if(!equalCloud(local,remote.snapshot)){let merged=mergeCloud(m.base,local,remote.snapshot,policy);target=merged.snapshot;conflicts=merged.conflicts}
+  }
+  if(conflicts.length&&!policy){cloudStatus("Нашла расхождения в "+conflicts.length+" полях. Выбери, какую версию сохранить в спорных полях; остальные записи будут объединены.",true);return}
+  if(policy&&conflicts.length&&!confirm("Сохранить "+(policy==="local"?"версию с этого устройства":"версию из облака")+" в "+conflicts.length+" спорных полях? Остальные записи объединятся.")){cloudStatus("Разрешение расхождений отменено.",true);return}
+  let revision=remote.revision,updatedAt=remote.updatedAt;
+  if(!remote.snapshot||!equalCloud(target,remote.snapshot)){
+   const result=await cloudAPI("push",{revision,snapshot:target});revision=result.revision;updatedAt=result.updatedAt;
+  }
+  // Do not replace edits made on the device while network requests were running.
+  if(!equalCloud(local,cloudSnapshot())||settingsDraft||["INPUT","TEXTAREA","SELECT"].includes(document.activeElement?.tagName)){
+   setSyncMeta({...m,enabled:true,owner:identity.userId,...(equalCloud(target,local)?{base:cloneCloud(target),revision,last:updatedAt}: {})});cloudStatus("Есть новые локальные изменения. Синхронизирую повторно…");scheduleCloud(1200);return;
+  }
+  if(!equalCloud(local,target))applyCloudState(target);
+  // Save the exact normalized state from the device; the next sync detects genuine differences.
+  setSyncMeta({enabled:true,owner:identity.userId,revision,base:cloneCloud(target),last:updatedAt||new Date().toISOString()});
+  cloudStatus("Все изменения сохранены в облаке.");
+ }catch(e){let code=e?.message||"";cloudStatus((cloudErrors[code]||"Нет связи с облаком. Записи сохранены на устройстве.")+(code==="revision_conflict"?"":""));if(code==="revision_conflict"&&syncMeta().enabled)scheduleCloud(2000)}
+ finally{cloudBusy=false;$("cloudSync").disabled=false;$("cloudDisable").disabled=false}
+}
+function setupCloud(){
+ cloudReady=true;let m=syncMeta();cloudStatus(m.enabled?"Подключено. Проверяю синхронизацию…":"Облако не подключено. Отметки хранятся на устройстве.");
+ $("cloudSync").onclick=()=>syncCloud(true);
+ $("cloudUseLocal").onclick=()=>syncCloud(true,"local");
+ $("cloudUseRemote").onclick=()=>syncCloud(true,"remote");
+ $("cloudDisable").onclick=()=>{if(cloudBusy)return;if(confirm("Отключить автоматическую синхронизацию на этом устройстве? Данные на телефоне и в облаке останутся.")){clearTimeout(cloudTimer);setSyncMeta({...syncMeta(),enabled:false});cloudConflict=false;cloudStatus("Автоматическая синхронизация отключена.")}};
+ window.addEventListener("online",()=>scheduleCloud(300));
+ document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")scheduleCloud(400)});
+ if(m.enabled)scheduleCloud(500);
+}
+
+initMeta();migrateLegacy();setup();setupTelegramImport();setupWellness();render();setupCloud();
 
 </script></body></html>
