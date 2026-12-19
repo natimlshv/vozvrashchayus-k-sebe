@@ -40,6 +40,13 @@ details{border:0}summary{cursor:pointer;color:var(--deep);font-weight:600;list-s
 .rating{margin:12px 0}.ratinghead{display:flex;align-items:center;justify-content:space-between;font-size:13px;gap:8px}.ratinghead span:last-child{color:var(--deep);white-space:nowrap}.ratingbuttons{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:6px}.ratingbuttons button{background:#f9edf1;border:1px solid var(--line);color:var(--deep);border-radius:12px;padding:10px 0}.ratingbuttons button.active{background:#e8bdcb;border-color:#c78fa1;color:#69404e;font-weight:700}
 .achievement{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}.achievement:last-child{border:none}.achievement .medal{width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;background:#f1dfe5;color:var(--deep);border-radius:12px;font-size:20px}.achievement.locked .medal{background:#f3efef;color:#b09da4}.achievement div:nth-child(2){flex:1}
 .settingitem{padding:11px 0;border-bottom:1px solid var(--line)}.settingitem:last-child{border:0}.settingitem summary{color:var(--ink);font-size:14px}.settinghead{display:flex;align-items:center;justify-content:space-between;gap:8px}.settingitem label{font-size:12px;color:var(--muted);display:block;margin:7px 0 3px}.settingitem input[type=checkbox]{accent-color:var(--pink);width:18px;height:18px;vertical-align:middle}.settingitem select{width:100%}.settingitem .dayopts{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}.settingitem .dayopts label{display:flex;flex-direction:column;align-items:center;gap:3px;margin:4px 0}.settingitem .modeopts label{display:inline-block;margin-right:8px}.subtlebtn{background:#f1dfe5;color:#85586a}.settings-card[hidden],#telegramOriginal[hidden],#telegramPreview[hidden]{display:none}.danger{color:#945b6d;background:none;border:0;padding:7px 0;font-size:12px;text-decoration:underline}.reflection p{font-size:13px;margin:12px 0 4px}.reflection textarea{min-height:65px}.hint{color:var(--muted);font-size:12px;line-height:1.45;margin-top:7px}.metric span{padding-right:8px}.metric b{white-space:nowrap}.datebar strong{text-align:center;font-size:14px}.status{margin-top:8px;min-height:1em}
+
+.offplan-tag{font-size:10px;color:var(--muted);margin-left:5px;white-space:nowrap}
+.activity-area{border-top:1px solid var(--line);margin-top:9px;padding-top:7px}
+.activity-toggle{border:0;background:none;color:var(--deep);font-weight:600;font-size:13px;text-align:left;padding:10px 2px;width:100%}
+.activity-options{display:flex;gap:8px;flex-wrap:wrap;padding:4px 0 7px}
+.activity-options button{border:1px solid var(--line);border-radius:11px;background:#faf0f3;color:var(--deep);padding:9px 12px;font-size:13px}
+.activity-options[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -116,9 +123,50 @@ function migrateRecord(r){if(!r||typeof r!=="object")return r;let ids=checksOf(r
 function migrateLegacy(){let s=store(),changed=false;for(let k of Object.keys(s)){if(!isDate(k)||!s[k]||typeof s[k]!=="object")continue;let before=JSON.stringify(s[k]);migrateRecord(s[k]);changed ||=before!==JSON.stringify(s[k])}if(changed)save(s)}
 function update(fn,refresh=true){let s=store(),k=key(selected),r=record(k,s);fn(r);r.legacyMigrated=true;s[k]=r;save(s);if(refresh)render()}
 function allKnown(k,m){let map=new Map([...oldHabits,...movement,untimedSupplement].map(x=>[x.id,x]));for(let v of m.history.filter(x=>x.from<=k))for(let h of v.habits)map.set(h.id,h);return map}
+function habitNameKey(x){return String(x?.name||"").trim().toLowerCase().replace(/ё/g,"е").replace(/\s+/g," ")}
+function timeKey(x){let t=clockMinutes(x?.time);return t===null?String(x?.time||"").trim().toLowerCase():String(t)}
+function matchesAlternative(a,b){
+ const name=habitNameKey(a);
+ if(!name||name==="прежняя привычка"||name!==habitNameKey(b))return false;
+ if(timeKey(a)===timeKey(b))return true;
+ // Vitamins at different times are separate doses, not alternative schedules.
+ if(/витамин|добавк|псиллиум|лекарств|таблетк/.test(name))return false;
+ return true;
+}
+function presentPlan(base){
+ const scheduled=base.scheduled,raw=base.checked,aliases={},visible=scheduled.map(x=>({...x}));
+ for(const h of scheduled)aliases[h.id]=[h.id];
+ // An existing check for another timetable version remains visible on its scheduled counterpart.
+ // No stored ID is changed until the user deliberately toggles that visible checkbox.
+ for(const h of base.optional){
+  if(!raw.includes(h.id))continue;
+  const matched=scheduled.filter(x=>matchesAlternative(x,h));
+  const sameTime=matched.filter(x=>timeKey(x)===timeKey(h));
+  let target=sameTime.length===1?sameTime[0]:matched.length===1?matched[0]:null;
+  if(!target){
+   const prior=visible.filter(x=>x.offPlan&&matchesAlternative(x,h));
+   if(prior.length===1)target=prior[0];
+  }
+  if(target){aliases[target.id].push(h.id);continue}
+  visible.push({...h,offPlan:true,archive:base.historical});aliases[h.id]=[h.id];
+ }
+ let checked=visible.filter(x=>aliases[x.id].some(id=>raw.includes(id))).map(x=>x.id);
+ // Only Pilates/walking may be added outside the schedule; other unchecked alternatives are hidden.
+ let activityChoices=base.optional.filter(h=>["12","13"].includes(h.id)&&h.enabled!==false&&!visible.some(x=>matchesAlternative(x,h)||x.id===h.id));
+ return {...base,visible,aliases,checked,activityChoices};
+}
+function toggleVisibleHabit(r,plan,id){
+ const represented=plan.aliases[id]||[id],ids=checksOf(r);
+ const next=represented.some(x=>ids.includes(x))?ids.filter(x=>!represented.includes(x)):[...ids,id];
+ r.checks=[...new Set(next)].map(x=>/^\d+$/.test(x)?Number(x):x);
+}
 function plan(k,r=record(k),m=meta()){
  let cfg=configAt(k,m),d=dateOf(k),mode=Object.hasOwn(modes,r.mode)?r.mode:([0,6].includes(d.getDay())?"weekend":"normal"),checked=checksOf(r);
- if(!cfg)return {historical:true,mode,scheduled:oldHabits,optional:checked.includes("14")?[...movement,untimedSupplement]:movement,checked};
+ if(!cfg){
+  const optional=[...movement,...(checked.includes("14")?[untimedSupplement]:[])],known=allKnown(k,m);
+  for(let id of checked)if(!oldHabits.some(h=>h.id===id)&&!optional.some(h=>h.id===id))optional.push({...known.get(id)||{id,name:"Прежняя привычка",time:"",group:4},enabled:false});
+  return presentPlan({historical:true,mode,scheduled:oldHabits,optional,checked});
+ }
  let scheduled=cfg.habits.filter(x=>x.enabled&&x.days.includes(d.getDay())&&x.modes.includes(mode));
  let optional=cfg.habits.filter(x=>x.enabled&&!scheduled.some(y=>y.id===x.id));
  // A previous combined movement check is evidence of activity, not evidence of Pilates or walking specifically.
@@ -126,7 +174,7 @@ function plan(k,r=record(k),m=meta()){
  if(checked.includes("7"))optional.push({...legacy,name:"Пилатес или прогулка (старая отметка)"});
  const known=allKnown(k,m);
  for(let id of checked)if(!scheduled.some(x=>x.id===id)&&!optional.some(x=>x.id===id))optional.push({...known.get(id)||{id,name:"Прежняя привычка",time:"",group:4},enabled:false});
- return {historical:false,mode,scheduled,optional,checked};
+ return presentPlan({historical:false,mode,scheduled,optional,checked});
 }
 function dailyProgress(k,r,m){let p=plan(k,r,m),n=p.scheduled.filter(x=>p.checked.includes(x.id)).length,total=p.scheduled.length;return {n,total,pct:r?.telegramReport?null:total?Math.round(n/total*100):null}}
 function hasRecord(r){return !!(r?.telegramReport||checksOf(r).length||stepsValue(r)!==null||r?.journal?.mood||r?.journal?.good||r?.journal?.need||Object.values(r?.journal?.ratings||{}).some(validRating)||r?.journey?.finished)}
@@ -154,16 +202,19 @@ function orderedHabits(items){
  }
  return items.map((habit,i)=>({habit,i,rank:rank(habit)})).sort((a,b)=>a.habit.group-b.habit.group||(a.rank===b.rank? a.i-b.i:a.rank<b.rank?-1:1)).map(x=>x.habit);
 }
-function renderTasks(items,checked){let html="";for(let g=0;g<groups.length;g++){let list=orderedHabits(items).filter(x=>x.group===g);if(!list.length)continue;html+='<div class="section-title">'+esc(groups[g]).toUpperCase()+'</div>';for(let x of list){let yes=checked.includes(x.id);html+='<div class="task '+(yes?"done":"")+'" role="checkbox" tabindex="0" aria-checked="'+yes+'" data-id="'+esc(x.id)+'"><div class="check"></div><div class="taskname">'+esc(x.name)+'</div>'+(x.time?'<span class="tag">'+esc(x.time)+'</span>':'')+'</div>'}}
+function renderTasks(items,checked){let html="";for(let g=0;g<groups.length;g++){let list=orderedHabits(items).filter(x=>x.group===g);if(!list.length)continue;html+='<div class="section-title">'+esc(groups[g]).toUpperCase()+'</div>';for(let x of list){let yes=checked.includes(x.id);html+='<div class="task '+(yes?"done":"")+'" role="checkbox" tabindex="0" aria-checked="'+yes+'" data-id="'+esc(x.id)+'"><div class="check"></div><div class="taskname">'+esc(x.name)+(x.offPlan&&!x.archive?'<span class="offplan-tag">вне плана</span>':'')+'</div>'+(x.time?'<span class="tag">'+esc(x.time)+'</span>':'')+'</div>'}}
  return html}
 function renderHome(){let k=key(selected),r=record(),p=plan(k,r),v=dailyProgress(k,r,meta());
  setText("dateLabel",fmt(selected));setText("percent",v.pct===null?"—":v.pct+"%");$("fill").style.width=(v.pct||0)+"%";
  setText("count",r.telegramReport? p.checked.length+" отметок из отчёта и чек-листа":v.n+" из "+v.total+" запланированных");setText("progressText",r.telegramReport?"Архивный отчёт: полный чек-лист не оценивался":v.total===0?"Сегодня без обязательных привычек":v.pct===100?"Ты уделила себе внимание. Спасибо!":"");
  $("dayMode").value=p.mode;$("dayMode").disabled=p.historical;
  setText("modeHint",p.historical?"Для прошлых дат сохранён прежний список.":p.mode==="rest"?"Только привычки, выбранные для восстановления.":p.mode==="weekend"?"Привычки, выбранные для выходных.":"План по дням недели.");
- let optOpen=$("optionalTasks")?.open;
- $("checklist").innerHTML=(p.scheduled.length?renderTasks(p.scheduled,p.checked):'<div class="small">В этом режиме нет запланированных привычек.</div>')+(p.optional.length?'<details class="optional" id="optionalTasks" '+(optOpen||p.optional.some(x=>p.checked.includes(x.id))?'open':'')+'><summary>Дополнительные отметки</summary>'+renderTasks(p.optional,p.checked)+'</details>':'');
- q(".task").forEach(el=>{el.onclick=()=>update(r=>{let ids=checksOf(r),id=el.dataset.id;ids=ids.includes(id)?ids.filter(x=>x!==id):[...ids,id];r.checks=ids.map(x=>/^\d+$/.test(x)?Number(x):x)});el.onkeydown=e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();el.click()}}});
+ let activityOpen=!($("activityOptions")?.hidden??true);
+ $("checklist").innerHTML=(p.visible.length?renderTasks(p.visible,p.checked):'<div class="small">В этом режиме нет запланированных привычек.</div>')+
+ (p.activityChoices.length?'<div class="activity-area"><button class="activity-toggle" id="activityToggle" type="button" aria-expanded="'+activityOpen+'">＋ Внеплановая активность</button><div class="activity-options" id="activityOptions" '+(activityOpen?'':'hidden')+'>'+p.activityChoices.map(x=>'<button type="button" data-extra-activity="'+esc(x.id)+'">'+esc(x.name)+'</button>').join("")+'</div></div>':'');
+ q(".task").forEach(el=>{el.onclick=()=>update(r=>toggleVisibleHabit(r,p,el.dataset.id));el.onkeydown=e=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();el.click()}}});
+ const toggle=$("activityToggle");if(toggle)toggle.onclick=()=>{const options=$("activityOptions");options.hidden=!options.hidden;toggle.setAttribute("aria-expanded",String(!options.hidden))};
+ q("[data-extra-activity]").forEach(b=>b.onclick=()=>update(r=>{let ids=checksOf(r),id=b.dataset.extraActivity;if(!ids.includes(id))ids.push(id);r.checks=ids.map(x=>/^\d+$/.test(x)?Number(x):x)}));
  $("stepsToday").value=r.steps??"";
 }
 function buildReport(k=key(selected),r=record(k),m=meta()){
@@ -191,7 +242,7 @@ function renderWeek(){
  for(let [id,el] of [["12","weekPilates"],["13","weekWalks"],["7","weekLegacy"]])setText(el,records.filter(r=>checksOf(r).includes(id)&&(id!=="7"||!checksOf(r).some(x=>["12","13"].includes(x)))).length);
  $("wellbeingSummary").innerHTML=Object.entries(ratingNames).map(([id,name])=>{let v=records.map(r=>r.journal?.ratings?.[id]).filter(validRating);return '<div class="metric"><span>'+esc(name)+'</span><b>'+(v.length?(v.reduce((a,b)=>a+b,0)/v.length).toFixed(1).replace(".",",")+"/5":"—")+'</b></div>'}).join("");
 }
-function renderJourney(){let k=key(selected),r=record(),s=store(),m=meta(),day=journeyNumber(selected),dates=Object.keys(s).filter(k=>isDate(k)&&elapsed(k)>=1&&elapsed(k)<=180&&k<=today()),marked=dates.filter(k=>hasRecord(s[k])),progress=marked.map(k=>dailyProgress(k,s[k],m)).filter(x=>x.pct!==null),total=marked.reduce((sum,k)=>sum+checksOf(s[k]).length,0),move=marked.filter(k=>checksOf(s[k]).some(id=>["7","12","13"].includes(id))).length;
+function renderJourney(){let k=key(selected),r=record(),s=store(),m=meta(),day=journeyNumber(selected),dates=Object.keys(s).filter(k=>isDate(k)&&elapsed(k)>=1&&elapsed(k)<=180&&k<=today()),marked=dates.filter(k=>hasRecord(s[k])),progress=marked.map(k=>dailyProgress(k,s[k],m)).filter(x=>x.pct!==null),total=marked.reduce((sum,k)=>sum+plan(k,s[k],m).checked.length,0),move=marked.filter(k=>checksOf(s[k]).some(id=>["7","12","13"].includes(id))).length;
  setText("journeyDay",day+"/180");$("journeyFill").style.width=(day/180*100)+"%";setText("journeyDate",fmt(selected));setText("daysMarked",marked.length);setText("habitsDone",total);setText("averageProgress",progress.length?Math.round(progress.reduce((a,b)=>a+b.pct,0)/progress.length)+"%":"—");setText("movementDays",move);
  setText("dailyReport",buildReport());setText("journeyStatus",r.journey?.finished?"День завершён. Можно вернуться к записям.":"День открыт.");
  const milestones=[[30,"Первые шаги"],[90,"Половина пути"],[180,"Мой путь"]],elapsedToday=Math.max(0,elapsed(today()));
